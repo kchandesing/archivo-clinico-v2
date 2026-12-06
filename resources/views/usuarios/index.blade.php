@@ -1,0 +1,154 @@
+@extends('tablar::page')
+
+@section('title', 'Gestión de Personal | Archivo Clínico')
+
+@section('content')
+    <!-- Encabezado de página estilo Tablar -->
+    <div class="page-header d-print-none">
+        <div class="container-xl">
+            <div class="row g-2 align-items-center">
+                <div class="col">
+                    <div class="page-pretitle">Administración y Control de Acceso</div>
+                    <h2 class="page-title">Personal del Archivo Clínico</h2>
+                </div>
+                <div class="col-auto ms-auto d-print-none">
+                    <div class="btn-list">
+                        <a href="{{ route('usuarios.create') }}" class="btn btn-primary d-none d-sm-inline-block">
+                            <i class="ti ti-user-plus icon"></i>
+                            Registrar Nuevo Personal
+                        </a>
+                        <a href="{{ route('usuarios.create') }}" class="btn btn-primary d-sm-none btn-icon" aria-label="Registrar Nuevo Personal">
+                            <i class="ti ti-user-plus icon"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cuerpo de la página -->
+    <div class="page-body">
+        <div class="container-xl">
+
+            <!-- Alertas de éxito o error -->
+            @if (session('status'))
+                <div class="alert alert-success alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div><i class="ti ti-check icon alert-icon me-2"></i></div>
+                        <div>{{ session('status') }}</div>
+                    </div>
+                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible" role="alert">
+                    <div class="d-flex">
+                        <div><i class="ti ti-alert-circle icon alert-icon me-2"></i></div>
+                        <div>
+                            @foreach ($errors->all() as $error)
+                                <div>{{ $error }}</div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                </div>
+            @endif
+
+            <!-- Tabla de Usuarios -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Cuentas Registradas ({{ $usuarios->count() }})</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap datatable">
+                        <thead>
+                            <tr>
+                                <th>Nombre Completo</th>
+                                <th>Correo Electrónico</th>
+                                <th>Perfil / Rol</th>
+                                <th>Estado</th>
+                                <th>Fecha de Alta</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($usuarios as $usuario)
+                                <tr>
+                                    <td>
+                                        <div class="d-flex py-1 align-items-center">
+                                            <span class="avatar avatar-sm me-2 bg-purple-lt fw-bold">
+                                                {{ mb_substr($usuario->nombres, 0, 1) }}{{ mb_substr($usuario->apellido_paterno, 0, 1) }}
+                                            </span>
+                                            <div class="flex-fill">
+                                                <div class="font-weight-medium">
+                                                    {{ $usuario->nombres }} {{ $usuario->apellido_paterno }} {{ $usuario->apellido_materno }}
+                                                </div>
+                                                @if ($usuario->id_usuario === Auth::id())
+                                                    <div class="text-secondary small">Cuenta actual en sesión</div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-secondary">{{ $usuario->email }}</td>
+                                    <td>
+                                        @php
+                                            $rolNombre = $usuario->getRoleNames()->first() ?? 'Sin rol';
+                                            $badgeColor = match($rolNombre) {
+                                                'Administrador' => 'bg-purple-lt',
+                                                'Responsable'   => 'bg-blue-lt',
+                                                default         => 'bg-azure-lt',
+                                            };
+                                        @endphp
+                                        <span class="badge {{ $badgeColor }}">{{ $rol->name }}</span>
+                                    </td>
+                                    <td>
+                                        @if ($usuario->activo)
+                                            <span class="badge bg-success-lt">
+                                                <span class="status-dot status-dot-animated bg-success me-1"></span> Activo
+                                            </span>
+                                        @else
+                                            <span class="badge bg-danger-lt">
+                                                <span class="status-dot bg-danger me-1"></span> Bloqueado
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-secondary small">
+                                        {{ $usuario->fecha_creacion?->format('d/m/Y H:i') ?? 'N/A' }}
+                                    </td>
+                                    <td class="text-end">
+                                        @if ($usuario->id_usuario !== Auth::id())
+                                            <form action="{{ route('usuarios.toggle', $usuario) }}" method="POST" class="d-inline"
+                                                  onsubmit="return confirm('¿Confirmas {{ $usuario->activo ? 'bloquear' : 'reactivar' }} el acceso de {{ $usuario->name }}?');">
+                                                @csrf
+                                                @method('PATCH')
+                                                @can('bloquear-personal')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="ti ti-lock icon"></i> Bloquear
+                                                    </button>
+                                                @else
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                                        <i class="ti ti-lock-open icon"></i> Reactivar
+                                                    </button>
+                                                @endif
+                                            </form>
+                                        @else
+                                            <span class="text-muted small">—</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center text-secondary py-4">
+                                        No hay usuarios registrados en el sistema.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+@endsection

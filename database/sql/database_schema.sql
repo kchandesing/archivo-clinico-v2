@@ -1,30 +1,66 @@
 -- =============================================================================
--- ESQUEMA MAESTRO DE BASE DE DATOS: ARCHIVO CLÍNICO HOSPITALARIO (V1.3)
+-- ESQUEMA MAESTRO DE BASE DE DATOS: ARCHIVO CLÍNICO HOSPITALARIO (V1.0)
 -- =============================================================================
 
 -- APARTADO 1: EXTENSIONES
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
--- APARTADO 2: ROLES Y USUARIOS
-CREATE TABLE roles (
-    id_rol SERIAL PRIMARY KEY,
-    nombre_rol VARCHAR(50) UNIQUE NOT NULL -- 'Administrador', 'Responsable', 'Personal'
-);
-
-INSERT INTO roles (nombre_rol) VALUES ('Administrador'), ('Responsable'), ('Personal');
-
+-- APARTADO 2: USUARIOS Y ESTRUCTURA DE SPATIE PERMISSION
 CREATE TABLE usuarios (
     id_usuario SERIAL PRIMARY KEY,
-    id_rol INT NOT NULL,
     nombres VARCHAR(50) NOT NULL,
     apellido_paterno VARCHAR(50) NOT NULL,
     apellido_materno VARCHAR(50),
     email VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     activo BOOLEAN DEFAULT TRUE NOT NULL,
-    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ON DELETE RESTRICT
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+CREATE TABLE permissions (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    guard_name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    UNIQUE (name, guard_name)
+);
+
+CREATE TABLE roles (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    guard_name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    UNIQUE (name, guard_name)
+);
+
+CREATE TABLE model_has_permissions (
+    permission_id BIGINT NOT NULL,
+    model_type VARCHAR(255) NOT NULL,
+    model_id BIGINT NOT NULL,
+    PRIMARY KEY (permission_id, model_id, model_type),
+    FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE
+);
+CREATE INDEX model_has_permissions_model_id_model_type_index ON model_has_permissions (model_id, model_type);
+
+CREATE TABLE model_has_roles (
+    role_id BIGINT NOT NULL,
+    model_type VARCHAR(255) NOT NULL,
+    model_id BIGINT NOT NULL,
+    PRIMARY KEY (role_id, model_id, model_type),
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
+CREATE INDEX model_has_roles_model_id_model_type_index ON model_has_roles (model_id, model_type);
+
+CREATE TABLE role_has_permissions (
+    permission_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    PRIMARY KEY (permission_id, role_id),
+    FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
+
 
 -- APARTADO 3: IDENTIFICACIÓN MÉDICA Y RÓTULOS (NÚCLEO DEL EXPEDIENTE)
 CREATE TABLE pacientes (

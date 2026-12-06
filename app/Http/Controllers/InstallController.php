@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 use App\Http\Requests\InstallRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -59,22 +62,38 @@ class InstallController extends Controller
             $sqlScript = File::get($sqlPath);
             DB::unprepared($sqlScript);
 
-            // 4. Insertar al Administrador Inicial (id_rol = 1)
-            DB::table('usuarios')->insert([
-                'id_rol'           => 1,
-                'nombres'          => trim($request->admin_nombres),
-                'apellido_paterno' => trim($request->admin_paterno),
-                'apellido_materno' => $request->admin_materno ? trim($request->admin_materno) : null,
+                        // 4. Crear Permisos Granulares y Roles Oficiales con Spatie
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+            $permGestionar = Permission::create(['name' => 'gestionar-personal']);
+            $permBloquear  = Permission::create(['name' => 'bloquear-personal']);
+            $permAuditoria = Permission::create(['name' => 'ver-auditoria']);
+
+            $rolAdmin = Role::create(['name' => 'Administrador']);
+            $rolAdmin->givePermissionTo([$permGestionar, $permBloquear, $permAuditoria]);
+
+            $rolGerente = Role::create(['name' => 'Responsable']); // Gerente
+            $rolGerente->givePermissionTo([$permGestionar]);
+
+            Role::create(['name' => 'Personal']); // Operativo sin permisos admin
+
+            // 5. Crear al Administrador Inicial y asignarle su Rol
+            $adminUser = User::create([
+                'nombres'          => mb_strtoupper(trim($request->admin_nombres), 'UTF-8'),
+                'apellido_paterno' => mb_strtoupper(trim($request->admin_paterno), 'UTF-8'),
+                'apellido_materno' => $request->admin_materno ? mb_strtoupper(trim($request->admin_materno), 'UTF-8') : null,
                 'email'            => strtolower(trim($request->admin_email)),
                 'password'         => Hash::make($request->admin_password),
                 'activo'           => true,
                 'fecha_creacion'   => now(),
             ]);
+            $adminUser->assignRole($rolAdmin);
 
-            // 5. Encriptar la Master Key asignada por el usuario
+
+            // 6. Encriptar la Master Key asignada por el usuario
             $hashedMasterKey = Hash::make($request->master_key);
 
-            // 6. Actualizar el archivo .env en caliente
+            // 7. Actualizar el archivo .env en caliente
             $this->updateEnvFile([
                 'INSTALL_MASTER_KEY' => "\"{$hashedMasterKey}\"",
                 'DB_CONNECTION'      => 'pgsql',
@@ -85,7 +104,7 @@ class InstallController extends Controller
                 'DB_PASSWORD'        => "\"{$pass}\"",
             ]);
 
-            // 7. Crear archivo testigo
+            // 8. Crear archivo testigo
             File::put(storage_path('installed.lock'), 'Instalado el: ' . now()->toDateTimeString());
 
             Log::info("Syslog_Instalador: Sistema aprovisionado y Master Key encriptada en BD {$dbName}.");

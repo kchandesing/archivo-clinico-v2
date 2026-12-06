@@ -18,11 +18,11 @@ return [
     |
     */
 
-    'title' => 'Tablar',
+    'title' => 'Archivo Clínico HCPY',
     'title_prefix' => '',
     'title_postfix' => '',
-    'bottom_title' => 'Tablar',
-    'current_version' => 'v11.11',
+    'bottom_title' => 'Archivo Clínico HCPY',
+    'current_version' => 'v1.0',
 
     /*
     |--------------------------------------------------------------------------
@@ -122,7 +122,7 @@ return [
     'dashboard_url' => 'home',
     'logout_url' => 'logout',
     'login_url' => 'login',
-    'register_url' => 'register',
+    'register_url' => false,
     'password_reset_url' => 'password.request',
     'password_email_url' => 'password.email',
     'profile_url' => 'profile',
@@ -152,13 +152,13 @@ return [
     'enable_notifications' => true,
 
     'header_buttons' => [
-        ['name' => 'Source code', 'url' => 'https://github.com/takielias/tablar', 'icon' => 'ti ti-brand-github'],
-        ['name' => 'Sponsor', 'url' => 'https://www.buymeacoffee.com/takielias', 'icon' => 'ti ti-heart text-pink'],
+        // ['name' => 'Source code', 'url' => 'https://github.com/takielias/tablar', 'icon' => 'ti ti-brand-github'],
+        // ['name' => 'Sponsor', 'url' => 'https://www.buymeacoffee.com/takielias', 'icon' => 'ti ti-heart text-pink'],
     ],
 
     'footer_buttons' => [
-        ['name' => 'Source code', 'url' => 'https://github.com/takielias/tablar', 'icon' => 'ti ti-brand-github'],
-        ['name' => 'Sponsor', 'url' => 'https://www.buymeacoffee.com/takielias', 'icon' => 'ti ti-heart text-pink'],
+        // ['name' => 'Source code', 'url' => 'https://github.com/takielias/tablar', 'icon' => 'ti ti-brand-github'],
+        // ['name' => 'Sponsor', 'url' => 'https://www.buymeacoffee.com/takielias', 'icon' => 'ti ti-heart text-pink'],
     ],
 
     /*
@@ -174,9 +174,31 @@ return [
 
     'menu' => [
         [
-            'text' => 'Home',
+            'text' => 'Inicio',
             'icon' => 'ti ti-home',
-            'url' => 'home',
+            'url'  => 'home',
+        ],
+        [
+            'text' => 'Pacientes',
+            'icon' => 'ti ti-user-search',
+            'url'  => '',
+        ],
+        [
+            'text' => 'Préstamos',
+            'icon' => 'ti ti-folder-stats',
+            'url'  => '',
+        ],
+        [
+            'text' => 'Personal',
+            'icon' => 'ti ti-users',
+            'route'  => 'usuarios.index',
+            'can' => 'gestionar-personal',
+        ],
+        [
+            'text' => 'Auditoría',
+            'icon' => 'ti ti-shield-lock',
+            'url'  => '',
+            'can' => 'ver-auditoria'
         ],
     ],
 
