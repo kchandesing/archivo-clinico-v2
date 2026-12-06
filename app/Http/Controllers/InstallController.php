@@ -21,9 +21,9 @@ class InstallController extends Controller
 
     public function store(InstallRequest $request)
     {
-        $sqlPath = database_path('sql/database_schema_v1_3.sql');
+        $sqlPath = database_path('sql/database_schema.sql');
         if (!File::exists($sqlPath)) {
-            return back()->withErrors(['sql' => 'No se encontró el archivo database/sql/database_schema_v1_3.sql.'])->withInput();
+            return back()->withErrors(['sql' => 'No se encontró el archivo database/sql/database_schema.sql.'])->withInput();
         }
 
         try {

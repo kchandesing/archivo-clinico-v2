@@ -13,7 +13,7 @@
     @endif
     {{-- Custom Stylesheets (post Tablar) --}}
     @yield('tablar_css')
-
+    @yield('css')
 </head>
 <body class=" border-top-wide border-primary d-flex flex-column">
 <div class="page page-center">
