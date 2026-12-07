@@ -29,30 +29,27 @@ class UsuarioController extends Controller
      */
     public function create(): View
     {
-        $roles = Role::where('name', '!=', 'Administrador')
-        ->get();
+        $roles = Role::all();
 
         // Si el operador actual no es Administrador, oculta el rol Administrador
         if (!Auth::user()->hasRole('Administrador')) {
-            $roles = $roles->where('nombre_rol', '!=', 'Administrador');
+            $roles = $roles->where('name', '!=', 'Administrador');
         }
 
         return view('usuarios.create', compact('roles'));
     }
 
     /**
-     * Guarda al nuevo usuario en la base de datos.
+     * Guarda al nuevo usuario en la base de datos y le asigna su rol Spatie.
      */
     public function store(StoreUsuarioRequest $request): RedirectResponse
     {
-        // Bloqueo de seguridad: evitar escalada de privilegios por manipulación HTML
-        $rolDestino = Role::findOrFail($request->id_rol);
-        if ($rolDestino->nombre_rol === 'Administrador' && Auth::user()->role?->nombre_rol !== 'Administrador') {
+        // Bloqueo de seguridad: evitar escalada de privilegios
+        if ($request->role === 'Administrador' && !Auth::user()->hasRole('Administrador')) {
             abort(403, 'Solo un Administrador puede crear otras cuentas de Administrador.');
         }
 
-        User::create([
-            'id_rol'           => $nuevoUsuario->assignRole($request->role),
+        $nuevoUsuario = User::create([
             'nombres'          => mb_strtoupper(trim($request->nombres), 'UTF-8'),
             'apellido_paterno' => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),
             'apellido_materno' => $request->apellido_materno
@@ -64,6 +61,8 @@ class UsuarioController extends Controller
             'fecha_creacion'   => now(),
         ]);
 
+        $nuevoUsuario->assignRole($request->role);
+
         return redirect()
             ->route('usuarios.index')
             ->with('status', 'Usuario registrado correctamente en el sistema.');
@@ -74,6 +73,11 @@ class UsuarioController extends Controller
      */
     public function toggleEstado(User $usuario): RedirectResponse
     {
+        // Validar permiso granular de bloqueo
+        if (!Auth::user()->can('bloquear-personal')) {
+            abort(403, 'No tienes permisos para bloquear o reactivar cuentas.');
+        }
+
         // Evitar autobloqueo de la cuenta en sesión
         if ($usuario->id_usuario === Auth::id()) {
             return back()->withErrors([
@@ -81,8 +85,8 @@ class UsuarioController extends Controller
             ]);
         }
 
-        // Evitar que un Responsable bloquee a un Administrador
-        if ($usuario->role?->nombre_rol === 'Administrador' && Auth::user()->role?->nombre_rol !== 'Administrador') {
+        // Evitar que un no-Administrador modifique a un Administrador
+        if ($usuario->hasRole('Administrador') && !Auth::user()->hasRole('Administrador')) {
             abort(403, 'No tienes privilegios para modificar el estado de un Administrador.');
         }
 

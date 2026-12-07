@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreUsuarioRequest extends FormRequest
@@ -15,7 +14,7 @@ class StoreUsuarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', 'string', 'exists:roles,name'],
+            'role'             => ['required', 'string', 'exists:roles,name'],
             'nombres'          => ['required', 'string', 'max:50'],
             'apellido_paterno' => ['required', 'string', 'max:50'],
             'apellido_materno' => ['nullable', 'string', 'max:50'],
@@ -27,8 +26,8 @@ class StoreUsuarioRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'id_rol.required'           => 'Debes seleccionar un perfil de acceso.',
-            'id_rol.exists'             => 'El perfil seleccionado no es válido.',
+            'role.required'             => 'Debes seleccionar un perfil de acceso.',
+            'role.exists'               => 'El perfil seleccionado no es válido.',
             'nombres.required'          => 'El nombre es obligatorio.',
             'apellido_paterno.required' => 'El apellido paterno es obligatorio.',
             'email.required'            => 'El correo electrónico es obligatorio.',

@@ -97,10 +97,10 @@
                                             $badgeColor = match($rolNombre) {
                                                 'Administrador' => 'bg-purple-lt',
                                                 'Responsable'   => 'bg-blue-lt',
-                                                default         => 'bg-azure-lt',
+                                                default         => 'bg-secondary-lt',
                                             };
                                         @endphp
-                                        <span class="badge {{ $badgeColor }}">{{ $rol->name }}</span>
+                                        <span class="badge {{ $badgeColor }}">{{ $rolNombre }}</span>
                                     </td>
                                     <td>
                                         @if ($usuario->activo)
@@ -117,24 +117,28 @@
                                         {{ $usuario->fecha_creacion?->format('d/m/Y H:i') ?? 'N/A' }}
                                     </td>
                                     <td class="text-end">
-                                        @if ($usuario->id_usuario !== Auth::id())
-                                            <form action="{{ route('usuarios.toggle', $usuario) }}" method="POST" class="d-inline"
-                                                  onsubmit="return confirm('¿Confirmas {{ $usuario->activo ? 'bloquear' : 'reactivar' }} el acceso de {{ $usuario->name }}?');">
-                                                @csrf
-                                                @method('PATCH')
-                                                @can('bloquear-personal')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        <i class="ti ti-lock icon"></i> Bloquear
-                                                    </button>
-                                                @else
-                                                    <button type="submit" class="btn btn-sm btn-outline-success">
-                                                        <i class="ti ti-lock-open icon"></i> Reactivar
-                                                    </button>
-                                                @endif
-                                            </form>
+                                        @can('bloquear-personal')
+                                            @if ($usuario->id_usuario !== Auth::id())
+                                                <form action="{{ route('usuarios.toggle', $usuario->id_usuario) }}" method="POST" class="d-inline"
+                                                    onsubmit="return confirm('¿Confirmas {{ $usuario->activo ? 'bloquear' : 'reactivar' }} el acceso de {{ $usuario->name }}?');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    @if ($usuario->activo)
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="ti ti-lock icon"></i> Bloquear
+                                                        </button>
+                                                    @else
+                                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                                            <i class="ti ti-lock-open icon"></i> Reactivar
+                                                        </button>
+                                                    @endif
+                                                </form>
+                                            @else
+                                                <span class="text-muted small">—</span>
+                                            @endif
                                         @else
-                                            <span class="text-muted small">—</span>
-                                        @endif
+                                            <span class="badge bg-secondary-lt">Solo lectura</span>
+                                        @endcan
                                     </td>
                                 </tr>
                             @empty

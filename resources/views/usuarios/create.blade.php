@@ -74,18 +74,16 @@
 
                                 <!-- Perfil / Rol -->
                                 <div class="col-md-5">
-                                    <label class="form-label required">Perfil de Acceso</label>
-                                    <select name="id_rol" class="form-select @error('id_rol') is-invalid @enderror" required>
+                                    <label class="form-label required">Perfil / Rol de Acceso</label>
+                                    <select name="role" class="form-select @error('role') is-invalid @enderror" required>
                                         <option value="">Selecciona un perfil...</option>
                                         @foreach ($roles as $rol)
-                                            <option value="{{ $rol->name }}" {{ old('id_rol') == $rol->id_rol ? 'selected' : '' }}>
+                                            <option value="{{ $rol->name }}" {{ old('role') == $rol->name ? 'selected' : '' }}>
                                                 {{ $rol->name }}
                                             </option>
                                         @endforeach
                                     </select>
-                                    @error('id_rol')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                    @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
 
                                 <!-- Contraseña -->
