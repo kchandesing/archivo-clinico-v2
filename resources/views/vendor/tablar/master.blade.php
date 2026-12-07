@@ -82,6 +82,7 @@
     </title>
 
     <!-- CSS/JS files -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     @if(config('tablar','vite'))
         @vite('resources/js/app.js')
     @endif
