@@ -25,12 +25,15 @@ class RoleService
             'name' => trim($nombre),
         ]);
     }
+    public function BuscarPorId(int|string $id): ?Role
+    {
+        return Role::findOrFail($id);
+    }
 
     public function actualizar(Role $role, string $nombre): Role
     {
-        $role->update([
-            'name' => trim($nombre),
-        ]);
+        $role->name = trim($nombre);
+        $role->save();
 
         return $role;
     }

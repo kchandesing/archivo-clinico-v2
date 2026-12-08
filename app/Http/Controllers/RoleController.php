@@ -83,9 +83,9 @@ class RoleController extends Controller
     /**
      * Update the specified resource in storage.
      */
-     public function update(Request $request, Role $role)
+     public function update(Request $request, string $id)
     {
-         $modalId = 'modal-rol-edit-' . $role->id;
+         $role = $this->roleService->BuscarPorId($id);
 
         $validator = Validator::make($request->all(), [
             'name' => [
@@ -95,7 +95,6 @@ class RoleController extends Controller
                 Rule::unique('roles', 'name')->ignore($role->id),
             ],
         ]);
-
         if ($validator->fails()) {
             return redirect()
                 ->route('rol.index')
@@ -118,8 +117,9 @@ class RoleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Role $role)
+    public function destroy(Request $request, string $id)
     {
+        $role = $this->roleService->BuscarPorId($id);
         $this->roleService->eliminar($role);
 
         return redirect()
