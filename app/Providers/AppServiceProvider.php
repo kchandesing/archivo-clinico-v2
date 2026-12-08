@@ -25,8 +25,13 @@ class AppServiceProvider extends ServiceProvider
             return $user->role?->nombre_rol === 'Administrador';
         });
 
-        // 3. Ver menú y módulo de Auditoría: Exclusivo del Administrador
+        // 3. Ver menú y módulos: Exclusivo del Administrador
         Gate::define('ver-auditoria', function (User $user) {
+            return $user->role?->nombre_rol === 'Administrador';
+        });
+
+        // 3. Ver menú y módulos: Exclusivo del Administrador
+        Gate::define('ver-admin', function (User $user) {
             return $user->role?->nombre_rol === 'Administrador';
         });
     }

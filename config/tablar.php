@@ -195,6 +195,12 @@ return [
             'can' => 'gestionar-personal',
         ],
         [
+            'text' => 'Roles',
+            'icon' => 'ti ti-shield',
+            'route'  => 'rol.index',
+            'can' => 'ver-admin'
+        ],
+        [
             'text' => 'Auditoría',
             'icon' => 'ti ti-shield-lock',
             'url'  => '',

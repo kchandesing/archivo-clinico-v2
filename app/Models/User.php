@@ -19,6 +19,7 @@ use Spatie\Permission\Traits\HasRoles;
     'activo',
     'fecha_creacion',
 ])]
+
 #[Hidden(['password'])]
 class User extends Authenticatable
 {

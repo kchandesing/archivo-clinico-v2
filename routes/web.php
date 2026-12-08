@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\RoleController;
 
 // Ruta raíz: redirige al login (el middleware CheckIfInstalled intercepta si falta la BD)
 Route::get('/', function () {
@@ -13,6 +14,8 @@ Route::get('/', function () {
 // Rutas del Asistente de Instalación tipo Odoo
 Route::get('/install', [InstallController::class, 'index'])->name('install.index');
 Route::post('/install', [InstallController::class, 'store'])->name('install.store');
+
+require __DIR__.'/auth.php';
 
 // Rutas protegidas para todo el personal autenticado (Administrador, Responsable y Personal)
 Route::middleware('auth')->group(function () {
@@ -29,6 +32,18 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:bloquear-personal')->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
     });
+
+    // modulo roles
+    Route::middleware('permission:ver-admin')->group(function (){
+        Route::get('/rol', [RoleController::class, 'index'])->name('rol.index');
+        Route::post('/rol/create', [RoleController::class, 'store'])->name('rol.store');
+        Route::put('/rol/{id}/edit', [RoleController::class, 'update'])->name('rol.update');
+        Route::delete('/rol/{id}/delete', [RoleController::class, 'destroy'])->name('rol.destroy');
+        Route::get('/rol/{id}/permisos', [RoleController::class, 'permisos'])->name('rol.permisos');
+        Route::get('/rol/{id}/permisos/toggle', [RoleController::class, 'togglePermisos'])->name('rol.togglePermisos');
+    });
+
+
 });
 
-require __DIR__.'/auth.php';
+

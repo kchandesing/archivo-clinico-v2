@@ -65,7 +65,11 @@ class UsuarioController extends Controller
 
         return redirect()
             ->route('usuarios.index')
-            ->with('status', 'Usuario registrado correctamente en el sistema.');
+            ->with('swal', [
+                'icon' => 'success',
+                'title' => '¡Guardado!',
+                'text' => 'Usuario guardado correctamente.',
+            ]);
     }
 
     /**
