@@ -32,17 +32,48 @@
 
             <!-- Alertas de éxito o error -->
             @if (session('status'))
-                <div class="alert alert-success alert-dismissible" role="alert">
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        position: "top-end",
+                        icon: 'success',
+                        title: 'Operación Exitosa',
+                        text: '{{ session('status') }}',
+                        confirmButtonText: 'Cerrar',
+                        timer: 4000,
+                        timerProgressBar: true,
+                        toast: true,
+                        showConfirmButton: false
+                    });
+                });
+            </script>
+                <!-- <div class="alert alert-success alert-dismissible" role="alert">
                     <div class="d-flex">
                         <div><i class="ti ti-check icon alert-icon me-2"></i></div>
                         <div>{{ session('status') }}</div>
                     </div>
                     <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
-                </div>
+                </div> -->
             @endif
 
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible" role="alert">
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error de Validación',
+                            html: `
+                                <ul class="text-start">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            `,
+                            confirmButtonText: 'Cerrar'
+                        });
+                    });
+                </script>
+                <!-- <div class="alert alert-danger alert-dismissible" role="alert">
                     <div class="d-flex">
                         <div><i class="ti ti-alert-circle icon alert-icon me-2"></i></div>
                         <div>
@@ -52,7 +83,7 @@
                         </div>
                     </div>
                     <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
-                </div>
+                </div> -->
             @endif
 
             <!-- Tabla de Usuarios -->
@@ -119,8 +150,7 @@
                                     <td class="text-end">
                                         @can('bloquear-personal')
                                             @if ($usuario->id_usuario !== Auth::id())
-                                                <form action="{{ route('usuarios.toggle', $usuario->id_usuario) }}" method="POST" class="d-inline"
-                                                    onsubmit="return confirm('¿Confirmas {{ $usuario->activo ? 'bloquear' : 'reactivar' }} el acceso de {{ $usuario->name }}?');">
+                                                <form action="{{ route('usuarios.toggle', $usuario->id_usuario) }}" method="POST" class="d-inline">
                                                     @csrf
                                                     @method('PATCH')
                                                     @if ($usuario->activo)
@@ -133,6 +163,28 @@
                                                         </button>
                                                     @endif
                                                 </form>
+                                                <script>
+                                                    document.addEventListener('DOMContentLoaded', function() {
+                                                        const form = document.querySelector('form[action="{{ route('usuarios.toggle', $usuario->id_usuario) }}"]');
+                                                        form.addEventListener('submit', function(event) {
+                                                            event.preventDefault();
+                                                            Swal.fire({
+                                                                title: '{{ $usuario->activo ? '¿Está seguro de bloquear a este usuario?' : '¿Está seguro de reactivar a este usuario?' }}',
+                                                                text: '{{ $usuario->activo ? 'El usuario no podrá acceder al sistema hasta que sea reactivado.' : 'El usuario podrá acceder nuevamente al sistema.' }}',
+                                                                icon: 'warning',
+                                                                showCancelButton: true,
+                                                                confirmButtonColor: '{{ $usuario->activo ? '#d33' : '#3085d6' }}',
+                                                                cancelButtonColor: '#6c757d',
+                                                                confirmButtonText: '{{ $usuario->activo ? 'Sí, bloquear' : 'Sí, reactivar' }}',
+                                                                cancelButtonText: 'Cancelar'
+                                                            }).then((result) => {
+                                                                if (result.isConfirmed) {
+                                                                    form.submit();
+                                                                }
+                                                            });
+                                                        });
+                                                    });
+                                                </script>
                                             @else
                                                 <span class="text-muted small">—</span>
                                             @endif
