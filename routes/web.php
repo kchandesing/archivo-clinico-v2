@@ -5,6 +5,7 @@ use App\Http\Controllers\InstallController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\PacienteController;
 
 // Ruta raíz: redirige al login (el middleware CheckIfInstalled intercepta si falta la BD)
 Route::get('/', function () {
@@ -20,6 +21,15 @@ require __DIR__.'/auth.php';
 // Rutas protegidas para todo el personal autenticado (Administrador, Responsable y Personal)
 Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+    // Módulo de Gestión de Pacientes (personal y responsable/gerente)
+    Route::middleware('auth')->group(function () {
+        Route::get('/pacientes', [PacienteController::class, 'index'])->name('pacientes.index');
+        Route::post('/pacientes/create', [PacienteController::class, 'store'])->name('pacientes.store');
+        Route::get('/pacientes/{id}/editar', [PacienteController::class, 'edit'])->name('pacientes.edit');
+        Route::put('/pacientes/{id}', [PacienteController::class, 'update'])->name('pacientes.update');
+        Route::delete('/pacientes/{id}', [PacienteController::class, 'destroy'])->name('pacientes.destroy');
+    }); 
 
     // Módulo de Gestión de Personal (Administrador y Responsable/Gerente)
     Route::middleware('permission:gestionar-personal')->group(function () {

@@ -181,7 +181,7 @@ return [
         [
             'text' => 'Pacientes',
             'icon' => 'ti ti-user-search',
-            'url'  => '',
+            'route'  => 'pacientes.index',
         ],
         [
             'text' => 'Préstamos',
