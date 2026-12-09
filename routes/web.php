@@ -36,12 +36,12 @@ require __DIR__.'/auth.php';
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
         Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::put('/usuarios/{usuario}/editar', [UsuarioController::class, 'update'])->name('usuarios.update');
     });
 
     // Bloqueo y reactivación de cuentas (Exclusivo Administrador)
     Route::middleware('permission:admin')->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
-        Route::put('/usuarios/{usuario}/editar', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'updatePassword'])->name('usuarios.password');
 
         });

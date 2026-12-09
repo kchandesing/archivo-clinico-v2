@@ -24,6 +24,10 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return back()->with('status', 'password-updated');
+        return back()->with('swal', [
+                'icon'  => 'success',
+                'title' => '¡Contraseña actualizada!',
+                'text'  => "La contraseña de {$usuario->name} ha sido restablecida.",
+            ]);
     }
 }

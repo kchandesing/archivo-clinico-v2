@@ -55,6 +55,19 @@
                     <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
                 </div> -->
             @endif
+            @if (session('swal'))
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        Swal.fire({
+                            icon: '{{ session('swal.icon') }}',
+                            title: '{{ session('swal.title') }}',
+                            text: '{{ session('swal.text') }}',
+                            timer: 2500,
+                            showConfirmButton: false
+                        });
+                    });
+                </script>
+            @endif
 
             @if ($errors->any())
                 <script>
@@ -148,7 +161,17 @@
                                         {{ $usuario->fecha_creacion?->format('d/m/Y H:i') ?? 'N/A' }}
                                     </td>
                                     <td class="text-end">
+                                        @can('gestionar')
+                                            <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar datos"
+                                                data-bs-toggle="modal" data-bs-target="#modal-usuario-edit-{{ $usuario->id_usuario }}">
+                                                <i class="ti ti-edit"></i>
+                                            </button>
+                                        @endcan
                                         @can('admin')
+                                            <button type="button" class="btn btn-sm btn-icon btn-warning" title="Restablecer contraseña"
+                                                data-bs-toggle="modal" data-bs-target="#modal-usuario-password-{{ $usuario->id_usuario }}">
+                                                <i class="ti ti-key"></i>
+                                            </button>
                                             @if ($usuario->id_usuario !== Auth::id())
                                                 <form action="{{ route('usuarios.toggle', $usuario->id_usuario) }}" method="POST" class="d-inline">
                                                     @csrf
@@ -190,10 +213,6 @@
                                                 <span class="text-muted small">—</span>
                                           @endif
                                         @else
-                                            <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar"
-                                            data-bs-toggle="modal" data-bs-target="#modal-usuario-edit-{{ $usuario->id_usuario }}">
-                                            <i class="ti ti-edit"></i>
-                                            </button>
                                             <span class="badge bg-secondary-lt">Solo lectura</span>
                                         @endcan
 
@@ -223,23 +242,47 @@
                                 style="filter: brightness(0) invert(1);"></button>
                         </div>
                         <div class="modal-body">
-                            <div class="mb-3">
-                                <label class="form-label">Nombres <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text">
-                                        <i class="ti ti-user-shield"></i>
-                                    </span>
-                                    <input type="text"
-                                        class="form-control @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario && $errors->has('name')) is-invalid @endif"
-                                        name="name"
-                                        value="{{ session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario ? old('name', $usuario->name) : $usuario->name }}"
-                                        placeholder="Ej: admin, doctor">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label required">Nombre(s)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="ti ti-user"></i>
+                                        </span>
+                                        <input type="text" name="nombres" class="form-control text-uppercase 
+                                        @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario && $errors->has('nombres')) is-invalid @endif" 
+                                        value="{{ session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario ? old('nombres',$usuario->nombres) : $usuario->nombres }}" 
+                                        required>
+                                    </div>
+                                    
                                 </div>
-                                @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario)
-                                    @error('name')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                @endif
+                                <div class="col-md-4">
+                                    <label class="form-label required">Primer Apellido</label>
+                                    <input type="text" name="apellido_paterno" class="form-control text-uppercase" value="{{ $usuario->apellido_paterno }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Segundo Apellido</label>
+                                    <input type="text" name="apellido_materno" class="form-control text-uppercase" value="{{ $usuario->apellido_materno }}">
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label required">Correo Electrónico</label>
+                                    <input type="email" name="email" class="form-control" value="{{ $usuario->email }}" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label required">Perfil / Rol</label>
+                                    <select name="role" class="form-select" required>
+                                        @foreach ($roles as $rol)
+                                            <option value="{{ $rol->name }}" {{ $usuario->hasRole($rol->name) ? 'selected' : '' }}>
+                                                {{ $rol->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario)
+                                @error('nombres')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            @endif
                             </div>
                         </div>
                         <div class="modal-footer">

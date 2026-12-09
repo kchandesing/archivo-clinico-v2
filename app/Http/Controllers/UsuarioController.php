@@ -22,8 +22,13 @@ class UsuarioController extends Controller
             ->orderBy('nombres')
             ->get();
 
+       $roles = Role::all();
+            if (!Auth::user()->hasRole('Administrador')) {
+                $roles = $roles->where('name', '!=', 'Administrador');
+            }
 
-        return view('usuarios.index', compact('usuarios'));
+        return view('usuarios.index', compact('usuarios', 'roles'));
+
     }
 
     /**
@@ -110,31 +115,53 @@ class UsuarioController extends Controller
     public function update(UpdateUsuariosRequest $request, User $usuario): RedirectResponse
     {
         
+        // Bloqueo de seguridad: un no-Administrador no puede editar a un Administrador ni asignar ese rol
+            if (($usuario->hasRole('Administrador') || $request->role === 'Administrador') && !Auth::user()->hasRole('Administrador')) {
+                abort(403, 'No tienes privilegios para editar o asignar el rol de Administrador.');
+            }
 
-        $usuario->validate($request->all(), [
-            'nombres'          => 'required|string|max:100',
-            'apellido_paterno' => 'required|string|max:100',
-            'apellido_materno' => 'nullable|string|max:100',
-            'email'            => 'required|email|max:100|unique:usuarios,email,' . $usuario->id_usuario . ',id_usuario',
+            $usuario->update([
+                'nombres'          => mb_strtoupper(trim($request->nombres), 'UTF-8'),
+                'apellido_paterno' => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),
+                'apellido_materno' => $request->apellido_materno
+                    ? mb_strtoupper(trim($request->apellido_materno), 'UTF-8')
+                    : null,
+                'email'            => strtolower(trim($request->email)),
+            ]);
+
+            $usuario->syncRoles([$request->role]);
+
+            return redirect()
+                ->route('usuarios.index')
+                ->with('swal', [
+                    'icon' => 'success',
+                    'title' => '¡Actualizado!',
+                    'text' => 'Usuario actualizado correctamente.',
+                ]);
+
+
+    }
+
+    public function updatePassword(Request $request, User $usuario): RedirectResponse
+    {
+        if (!Auth::user()->can('admin')) {
+            abort(403, 'Solo un Administrador puede restablecer contraseñas.');
+        }
+
+        $request->validate([
+            'password' => ['required', 'string', Password::defaults(), 'min:8', 'confirmed'],
         ]);
 
         $usuario->update([
-            'nombres'          => mb_strtoupper(trim($request->nombres), 'UTF-8'),
-            'apellido_paterno' => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),
-            'apellido_materno' => $request->apellido_materno
-                ? mb_strtoupper(trim($request->apellido_materno), 'UTF-8')
-                : null,
-            'email'            => strtolower(trim($request->email)),
+            'password' => Hash::make($request->password),
         ]);
 
         return redirect()
             ->route('usuarios.index')
             ->with('swal', [
-                'icon' => 'success',
-                'title' => '¡Actualizado!',
-                'text' => 'Usuario actualizado correctamente.',
+                'icon'  => 'success',
+                'title' => '¡Contraseña actualizada!',
+                'text'  => "La contraseña de {$usuario->name} ha sido restablecida.",
             ]);
-
-
     }
 }
