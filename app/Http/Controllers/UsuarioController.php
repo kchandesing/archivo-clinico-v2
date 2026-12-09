@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateUsuariosRequest;
 use App\Http\Requests\StoreUsuarioRequest;
 use Spatie\Permission\Models\Role;
 use App\Models\User;
@@ -20,6 +21,7 @@ class UsuarioController extends Controller
         $usuarios = User::with('roles')
             ->orderBy('nombres')
             ->get();
+
 
         return view('usuarios.index', compact('usuarios'));
     }
@@ -78,7 +80,7 @@ class UsuarioController extends Controller
     public function toggleEstado(User $usuario): RedirectResponse
     {
         // Validar permiso granular de bloqueo
-        if (!Auth::user()->can('bloquear-personal')) {
+        if (!Auth::user()->can('admin')) {
             abort(403, 'No tienes permisos para bloquear o reactivar cuentas.');
         }
 
@@ -100,5 +102,39 @@ class UsuarioController extends Controller
         $estadoTexto = $usuario->activo ? 'reactivado' : 'bloqueado';
 
         return back()->with('status', "El acceso de {$usuario->name} ha sido {$estadoTexto}.");
+    }
+
+    /**
+     * Actualiza la información de un usuario existente.
+     */
+    public function update(UpdateUsuariosRequest $request, User $usuario): RedirectResponse
+    {
+        
+
+        $usuario->validate($request->all(), [
+            'nombres'          => 'required|string|max:100',
+            'apellido_paterno' => 'required|string|max:100',
+            'apellido_materno' => 'nullable|string|max:100',
+            'email'            => 'required|email|max:100|unique:usuarios,email,' . $usuario->id_usuario . ',id_usuario',
+        ]);
+
+        $usuario->update([
+            'nombres'          => mb_strtoupper(trim($request->nombres), 'UTF-8'),
+            'apellido_paterno' => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),
+            'apellido_materno' => $request->apellido_materno
+                ? mb_strtoupper(trim($request->apellido_materno), 'UTF-8')
+                : null,
+            'email'            => strtolower(trim($request->email)),
+        ]);
+
+        return redirect()
+            ->route('usuarios.index')
+            ->with('swal', [
+                'icon' => 'success',
+                'title' => '¡Actualizado!',
+                'text' => 'Usuario actualizado correctamente.',
+            ]);
+
+
     }
 }

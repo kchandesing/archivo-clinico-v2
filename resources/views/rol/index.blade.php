@@ -9,7 +9,7 @@
                     <h2 class="page-title">Roles</h2>
                 </div>
                 <div class="col-12 col-md-auto ms-auto d-print-none">
-                    @can('ver-admin')
+                    @can('admin')
                         <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-rol">
                             <i class="ti ti-plus"></i> Nuevo Rol
                         </a>
@@ -84,19 +84,19 @@
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        @can('Ver permisos')
+                                        @can('admin')
                                             <a href="{{ url('/rol/' . $rol->id . '/permisos') }}" type="button"
                                                 class="btn btn-sm btn-icon btn-warning" title="Permisos">
                                                 <i class="ti ti-lock"></i>
                                             </a>
                                         @endcan
-                                        @can('Editar roles')
+                                        @can('admin')
                                             <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar"
                                                 data-bs-toggle="modal" data-bs-target="#modal-rol-edit-{{ $rol->id }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
                                         @endcan
-                                        @can('Eliminar roles')
+                                        @can('admin')
                                             <button type="button" class="btn btn-sm btn-icon btn-danger" title="Eliminar"
                                                 data-id="{{ $rol->id }}" data-name="{{ $rol->name }}"
                                                 data-bs-toggle="modal" data-bs-target="#modal-rol-delete">
@@ -150,7 +150,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
-                    @can('Guardar roles')
+                    @can('admin')
                         <button type="submit" class="btn btn-primary">
                             <i class="ti ti-plus"></i> Crear
                         </button>
@@ -193,7 +193,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
-                        @can('Editar roles')
+                        @can('admin')
                             <button type="submit" class="btn btn-success">
                                 <i class="ti ti-check"></i> Actualizar
                             </button>
@@ -221,7 +221,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
-                        @can('Eliminar roles')
+                        @can('admin')
                             <button type="submit" class="btn btn-danger">
                                 <i class="ti ti-trash"></i> Eliminar
                             </button>

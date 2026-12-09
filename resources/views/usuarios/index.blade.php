@@ -148,7 +148,7 @@
                                         {{ $usuario->fecha_creacion?->format('d/m/Y H:i') ?? 'N/A' }}
                                     </td>
                                     <td class="text-end">
-                                        @can('bloquear-personal')
+                                        @can('admin')
                                             @if ($usuario->id_usuario !== Auth::id())
                                                 <form action="{{ route('usuarios.toggle', $usuario->id_usuario) }}" method="POST" class="d-inline">
                                                     @csrf
@@ -163,6 +163,7 @@
                                                         </button>
                                                     @endif
                                                 </form>
+                                                
                                                 <script>
                                                     document.addEventListener('DOMContentLoaded', function() {
                                                         const form = document.querySelector('form[action="{{ route('usuarios.toggle', $usuario->id_usuario) }}"]');
@@ -187,10 +188,15 @@
                                                 </script>
                                             @else
                                                 <span class="text-muted small">—</span>
-                                            @endif
+                                          @endif
                                         @else
+                                            <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar"
+                                            data-bs-toggle="modal" data-bs-target="#modal-usuario-edit-{{ $usuario->id_usuario }}">
+                                            <i class="ti ti-edit"></i>
+                                            </button>
                                             <span class="badge bg-secondary-lt">Solo lectura</span>
                                         @endcan
+
                                     </td>
                                 </tr>
                             @empty
@@ -204,6 +210,50 @@
                     </table>
                 </div>
             </div>
+
+            @foreach ($usuarios as $usuario)
+            <div class="modal modal-blur fade" id="modal-usuario-edit-{{ $usuario->id_usuario }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" action="{{ route('usuarios.update', $usuario->id_usuario) }}" method="post">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header bg-success">
+                            <h5 class="modal-title text-white">Editar Usuario</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                style="filter: brightness(0) invert(1);"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Nombres <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="ti ti-user-shield"></i>
+                                    </span>
+                                    <input type="text"
+                                        class="form-control @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario && $errors->has('name')) is-invalid @endif"
+                                        name="name"
+                                        value="{{ session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario ? old('name', $usuario->name) : $usuario->name }}"
+                                        placeholder="Ej: admin, doctor">
+                                </div>
+                                @if (session('open_modal') === 'modal-usuario-edit-' . $usuario->id_usuario)
+                                    @error('name')
+                                        <small class="text-danger">{{ $message }}</small>
+                                    @enderror
+                                @endif
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
+                            @can('gestionar')
+                                <button type="submit" class="btn btn-success">
+                                    <i class="ti ti-check"></i> Actualizar
+                                </button>
+                            @endcan
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endforeach
 
         </div>
     </div>

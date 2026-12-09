@@ -192,19 +192,19 @@ return [
             'text' => 'Personal',
             'icon' => 'ti ti-users',
             'route'  => 'usuarios.index',
-            'can' => 'gestionar-personal',
+            'can' => 'gestionar',
         ],
         [
             'text' => 'Roles',
             'icon' => 'ti ti-shield',
             'route'  => 'rol.index',
-            'can' => 'ver-admin'
+            'can' => 'admin'
         ],
         [
             'text' => 'Auditoría',
             'icon' => 'ti ti-shield-lock',
             'url'  => '',
-            'can' => 'ver-auditoria'
+            'can' => 'admin'
         ],
     ],
 

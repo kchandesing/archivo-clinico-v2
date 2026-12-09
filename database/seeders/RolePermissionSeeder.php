@@ -11,30 +11,27 @@ class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        // Limpiar caché de permisos de Spatie
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $permisos = [
-            'ver-admin',
-            'Guardar roles',
-            'Ver permisos',
-            'Editar roles',
-            'Eliminar roles',
-        ];
+        // 1. Limpiar caché y permisos obsoletos
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        Permission::whereNotIn('name', ['operar', 'gestionar', 'admin'])->delete();
 
+        // 2. Crear los 3 permisos universales
+        $permisos = ['operar', 'gestionar', 'admin'];
         foreach ($permisos as $permiso) {
-            Permission::firstOrCreate([
-                'name' => $permiso,
-                'guard_name' => 'web',
-            ]);
+            Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']);
         }
 
-        // Asegura que el rol exista antes de asignar permisos
-        $admin = Role::firstOrCreate([
-            'name' => 'Administrador',
-            'guard_name' => 'web',
-        ]);
+        // 3. Asignar permisos a cada rol
+        Role::firstOrCreate(['name' => 'Administrador', 'guard_name' => 'web'])
+            ->syncPermissions($permisos);
 
-        $admin->givePermissionTo($permisos);
+        Role::firstOrCreate(['name' => 'Responsable', 'guard_name' => 'web'])
+            ->syncPermissions(['operar', 'gestionar']);
+
+        Role::firstOrCreate(['name' => 'Personal', 'guard_name' => 'web'])
+            ->syncPermissions(['operar']);
+
     }
 }

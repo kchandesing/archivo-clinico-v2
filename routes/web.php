@@ -19,7 +19,7 @@ Route::post('/install', [InstallController::class, 'store'])->name('install.stor
 require __DIR__.'/auth.php';
 
 // Rutas protegidas para todo el personal autenticado (Administrador, Responsable y Personal)
-Route::middleware('auth')->group(function () {
+    Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 
     // Módulo de Gestión de Pacientes (personal y responsable/gerente)
@@ -32,19 +32,22 @@ Route::middleware('auth')->group(function () {
     }); 
 
     // Módulo de Gestión de Personal (Administrador y Responsable/Gerente)
-    Route::middleware('permission:gestionar-personal')->group(function () {
+    Route::middleware('permission:gestionar')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
         Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
     });
 
     // Bloqueo y reactivación de cuentas (Exclusivo Administrador)
-    Route::middleware('permission:bloquear-personal')->group(function () {
+    Route::middleware('permission:admin')->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
-    });
+        Route::put('/usuarios/{usuario}/editar', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'updatePassword'])->name('usuarios.password');
+
+        });
 
     // modulo roles
-    Route::middleware('permission:ver-admin')->group(function (){
+    Route::middleware('permission:admin')->group(function (){
         Route::get('/rol', [RoleController::class, 'index'])->name('rol.index');
         Route::post('/rol/create', [RoleController::class, 'store'])->name('rol.store');
         Route::put('/rol/{id}/edit', [RoleController::class, 'update'])->name('rol.update');
