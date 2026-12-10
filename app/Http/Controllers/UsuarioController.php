@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUsuariosRequest;
 use App\Http\Requests\StoreUsuarioRequest;
 use Spatie\Permission\Models\Role;
@@ -10,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 
 class UsuarioController extends Controller
 {
