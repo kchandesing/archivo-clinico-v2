@@ -86,18 +86,18 @@
                                     <td class="text-center">
                                         @can('admin')
                                             <a href="{{ url('/rol/' . $rol->id . '/permisos') }}" type="button"
-                                                class="btn btn-sm btn-icon btn-warning" title="Permisos">
+                                                class="btn btn-sm btn-icon btn-outline-warning" title="Permisos">
                                                 <i class="ti ti-lock"></i>
                                             </a>
                                         @endcan
                                         @can('admin')
-                                            <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar"
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" title="Editar"
                                                 data-bs-toggle="modal" data-bs-target="#modal-rol-edit-{{ $rol->id }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
                                         @endcan
                                         @can('admin')
-                                            <button type="button" class="btn btn-sm btn-icon btn-danger" title="Eliminar"
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" title="Eliminar"
                                                 data-id="{{ $rol->id }}" data-name="{{ $rol->name }}"
                                                 data-bs-toggle="modal" data-bs-target="#modal-rol-delete">
                                                 <i class="ti ti-trash"></i>

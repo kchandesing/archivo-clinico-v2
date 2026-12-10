@@ -177,16 +177,19 @@ return [
             'text' => 'Inicio',
             'icon' => 'ti ti-home',
             'url'  => 'home',
+            'can' => 'operar',
         ],
         [
             'text' => 'Pacientes',
             'icon' => 'ti ti-user-search',
             'route'  => 'pacientes.index',
+            'can' => 'operar',
         ],
         [
             'text' => 'Préstamos',
             'icon' => 'ti ti-folder-stats',
             'url'  => '',
+            'can' => 'operar',
         ],
         [
             'text' => 'Personal',

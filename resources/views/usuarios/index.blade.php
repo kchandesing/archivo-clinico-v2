@@ -162,13 +162,13 @@
                                     </td>
                                     <td class="text-end">
                                         @can('gestionar')
-                                            <button type="button" class="btn btn-sm btn-icon btn-success" title="Editar datos"
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-success" title="Editar datos"
                                                 data-bs-toggle="modal" data-bs-target="#modal-usuario-edit-{{ $usuario->id_usuario }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
                                         @endcan
                                         @can('admin')
-                                            <button type="button" class="btn btn-sm btn-icon btn-warning" title="Restablecer contraseña"
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-warning" title="Restablecer contraseña"
                                                 data-bs-toggle="modal" data-bs-target="#modal-usuario-password-{{ $usuario->id_usuario }}">
                                                 <i class="ti ti-key"></i>
                                             </button>
