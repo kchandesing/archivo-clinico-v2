@@ -24,7 +24,6 @@ require __DIR__.'/auth.php';
 
     // Módulo de Gestión de Pacientes (personal y responsable/gerente)
     Route::get('/pacientes', [PacienteController::class, 'index'])->name('pacientes.index');
-    Route::get('/pacientes/buscar-ajax', [PacienteController::class, 'buscarAjax'])->name('pacientes.buscarAjax');
     Route::get('/pacientes/municipios/{nombreEstado}', [PacienteController::class, 'municipiosAjax'])->name('pacientes.municipios');
     Route::get('/pacientes/localidades', [PacienteController::class, 'localidadesAjax'])->name('pacientes.localidades');
     Route::post('/pacientes/create', [PacienteController::class, 'store'])->name('pacientes.store');

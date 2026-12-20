@@ -83,4 +83,11 @@ class UpdatePacienteRequest extends FormRequest
             'caja_nivel'               => ['nullable', 'string', 'max:50'],
         ];
     }
+
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        $id = $this->route('paciente'); // ajusta al nombre del parámetro en tu ruta
+        session()->flash('open_modal', 'modal-paciente-edit-' . $id);
+        parent::failedValidation($validator);
+    }
 }

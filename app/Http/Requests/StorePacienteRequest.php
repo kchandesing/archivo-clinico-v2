@@ -82,4 +82,9 @@ class StorePacienteRequest extends FormRequest
             'caja_nivel'               => ['nullable', 'string', 'max:50'],
         ];
     }
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        session()->flash('open_modal', 'modal-paciente-nuevo');
+        parent::failedValidation($validator);
+    }
 }

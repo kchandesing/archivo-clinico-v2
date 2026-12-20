@@ -22,8 +22,8 @@ class PacienteController extends Controller
 
     public function index(Request $request): View
     {
-        $estadosMunicipios = Storage::json('catalogos/estados_municipios.json') ?? [];
-
+        $estadosMunicipios = Storage::json('catalogos/estados-municipios.json') ?? [];
+        
         // Extraemos la lista de nombres de estados (Aguascalientes, ..., Yucatán, Zacatecas)
         $estados = array_keys($estadosMunicipios);
 
@@ -32,6 +32,7 @@ class PacienteController extends Controller
             'sexos'          => Storage::json('catalogos/sexo.json')['datos'] ?? Storage::json('catalogos/sexo.json') ?? [],
             'tipos_vialidad' => Storage::json('catalogos/tipo_vialidad.json')['datos'] ?? Storage::json('catalogos/tipo_vialidad.json') ?? [],
             'estados'        => $estados,
+            'tipos_asentamiento' => Storage::json('catalogos/tipo_asentamiento.json')['datos'] ?? Storage::json('catalogos/tipo_asentamiento.json') ?? [],
         ];
 
         $pacientes = $this->pacienteService->paginarConFiltros($request->only([
@@ -204,40 +205,16 @@ class PacienteController extends Controller
     /**
      * Endpoint para el Modal Buscador (devuelve pacientes con su dirección y localización)
      */
-    public function buscarAjax(Request $request): JsonResponse
-    {
-        $tipo = $request->input('tipo', 'curp'); // 'curp' o 'nombre'
-        $termino = $request->input('termino', '');
-
-        if (strlen(trim($termino)) < 2) {
-            return response()->json([]);
-        }
-
-        $resultados = $this->pacienteService->buscarParaModal($tipo, $termino);
-
-        return response()->json($resultados);
-    }
-
+    
     /**
      * Filtra municipios por clave de estado (cve_ent)
      */
     public function municipiosAjax(string $nombreEstado): JsonResponse
     {
-        $estadosMunicipios = Storage::json('catalogos/estados_municipios.json') ?? [];
+        $estadosMunicipios = Storage::json('catalogos/estados-municipios.json') ?? [];
         $municipios = $estadosMunicipios[urldecode($nombreEstado)] ?? [];
 
         return response()->json($municipios);
     }
 
-    /**
-     * Filtra localidades por clave de estado y municipio
-     */
-    public function localidadesAjax(string $cveEnt, string $cveMun): JsonResponse
-    {
-        $ubicaciones = Storage::json('catalogos/ubicaciones_inegi.json') ?? [];
-        $estado = collect($ubicaciones)->firstWhere('clave', $cveEnt);
-        $municipio = collect($estado['municipios'] ?? [])->firstWhere('clave', $cveMun);
-
-        return response()->json($municipio['localidades'] ?? []);
-    }
 }

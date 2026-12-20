@@ -128,8 +128,9 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-primary">
-                                        <i class="ti ti-edit icon"></i> Abrir / Editar
+                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                        data-bs-toggle="modal" data-bs-target="#modal-paciente-edit-{{ $paciente->id_paciente }}">
+                                        <i class="ti ti-edit icon"></i> Editar
                                     </button>
                                 </td>
                             </tr>
@@ -150,261 +151,202 @@
     </div>
 </div>
 
-<!-- MODAL 1: EXPEDIENTE DEL PACIENTE -->
-<div class="modal modal-blur fade" id="modal-paciente-nuevo" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-<div class="modal-content">
-    <form id="form-paciente" action="{{ route('pacientes.store') }}" method="POST" class="modal-content">
-    @csrf
-    <div class="modal-header">
-    <h5 class="modal-title" id="modal-paciente-titulo"><i class="ti ti-search icon"></i> Registro de Expediente Clínico</h5>
-    <div class="ms-auto d-flex gap-2 align-items-center">
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-    </div>
-    </div>
-    <div class="modal-body">
-    <!-- Barra de Formatos PDF -->
-    <div id="barra-formatos-pdf" class="alert alert-info d-none mb-3">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="fw-bold"><i class="ti ti-printer icon me-1"></i> Formatos del Expediente:</span>
-            <div class="btn-group">
-                <a href="#" id="btn-pdf-caratula" target="_blank" class="btn btn-sm btn-outline-primary">
-                    <i class="ti ti-file-text icon"></i> Carátula
-                </a>
-                <a href="#" id="btn-pdf-ingreso" target="_blank" class="btn btn-sm btn-outline-primary">
-                    <i class="ti ti-file-plus icon"></i> Hoja Ingreso
-                </a>
-                <a href="#" id="btn-pdf-consulta" target="_blank" class="btn btn-sm btn-outline-primary">
-                    <i class="ti ti-stethoscope icon"></i> Hoja Consulta
-                </a>
+<!-- MODAL CREAR PACIENTE -->
+<div class="modal modal-blur fade" id="modal-paciente-nuevo" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" action="{{ route('pacientes.store') }}" method="POST">
+            @csrf
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-white"><i class="ti ti-user-plus icon me-1"></i> Registro de Expediente Clínico</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
             </div>
-        </div>
-    </div>
+            <div class="modal-body">
+                @if (session('open_modal') === 'modal-paciente-nuevo' && $errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-    <fieldset id="fieldset-paciente">
-        <!-- Sección 1: Identificación -->
-        <h4 class="text-primary border-bottom pb-1 mb-3">1. Identificación y Tipo de Expediente</h4>
-        <div class="row g-3 mb-4">
-            <div class="col-md-3 d-flex align-items-end">
-                <label class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="es_provisional" id="es_provisional" value="1">
-                    <span class="form-check-label fw-bold">Expediente Provisional</span>
-                </label>
+                @include('pacientes.partials.form-fields', [
+                    'catalogos' => $catalogos,
+                    'modalId'   => 'modal-paciente-nuevo',
+                ])
             </div>
-            <div class="col-md-3" id="div-tipo-provisional" style="display: none;">
-                <label class="form-label required">Tipo Provisional</label>
-                <select name="tipo_provisional_id" id="tipo_provisional_id" class="form-select">
-                    <option value="">Seleccione...</option>
-                    <option value="1">1 - Recién Nacido (Hijo de madre)</option>
-                    <option value="2">2 - Transitorio / Desconocido</option>
-                </select>
+            <div class="modal-footer">
+                <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="ti ti-plus icon"></i> Crear Expediente</button>
             </div>
-            <div class="col-md-2" id="div-id-madre" style="display: none;">
-                <label class="form-label required">ID Paciente Madre</label>
-                <input type="number" name="id_paciente_madre" id="id_paciente_madre" class="form-control">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label required">No. Expediente</label>
-                <input type="text" name="num_expediente" id="num_expediente" class="form-control text-uppercase" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label required">CURP</label>
-                <input type="text" name="curp" id="curp" class="form-control text-uppercase" maxlength="18">
-            </div>
-        </div>
-
-        <!-- Sección 2: Datos Personales -->
-        <h4 class="text-primary border-bottom pb-1 mb-3">2. Datos Personales y Afiliación</h4>
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <label class="form-label required">Nombre(s)</label>
-                <input type="text" name="nombres" id="nombres" class="form-control text-uppercase" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label required">Primer Apellido</label>
-                <input type="text" name="apellido_paterno" id="apellido_paterno" class="form-control text-uppercase" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Segundo Apellido</label>
-                <input type="text" name="apellido_materno" id="apellido_materno" class="form-control text-uppercase">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label required">Fecha Nacimiento</label>
-                <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="form-control" onchange="calcularEdad()" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label required">Edad</label>
-                <input type="number" name="edad" id="edad" class="form-control" min="0" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label required">Unidad Edad</label>
-                <select name="clave_edad_id" id="clave_edad_id" class="form-select" required>
-                    <option value="3">Años</option>
-                    <option value="2">Meses</option>
-                    <option value="1">Horas / Días</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label required">Sexo</label>
-                <input type="hidden" name="sexo_nombre" id="sexo_nombre">
-                <select name="sexo_id" id="sexo_id" class="form-select" onchange="syncSelectText(this, 'sexo_nombre')" required>
-                    <option value="">Seleccione...</option>
-                    @foreach ($catalogos['sexos'] as $sexo)
-                        <option value="{{ $sexo['id'] ?? $sexo['clave'] ?? '' }}">{{ $sexo['nombre'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label required">Entidad Nacimiento</label>
-                <input type="hidden" name="entidad_nacimiento" id="entidad_nacimiento" value="Yucatán">
-                <select name="entidad_nacimiento_id" id="entidad_nacimiento_id" class="form-select" onchange="syncSelectText(this, 'entidad_nacimiento')" required>
-                    <option value="">Seleccione...</option>
-                    @foreach ($catalogos['estados'] as $index => $edo)
-                        @php $idEdo = $index + 1; @endphp
-                        <option value="{{ $idEdo }}" {{ $edo === 'Yucatán' ? 'selected' : '' }}>
-                            {{ $edo }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label required">Migrante</label>
-                <select name="es_migrante_retornado_id" id="es_migrante_retornado_id" class="form-select" required>
-                    <option value="2">No</option>
-                    <option value="1">Sí</option>
-                    <option value="9">Se ignora</option>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label required">Afiliación</label>
-                <input type="hidden" name="afiliacion_nombre" id="afiliacion_nombre">
-                <select name="afiliacion_id" id="afiliacion_id" class="form-select" onchange="syncSelectText(this, 'afiliacion_nombre')" required>
-                    <option value="">Seleccione...</option>
-                    @foreach ($catalogos['afiliaciones'] as $af)
-                        <option value="{{ $af['id'] ?? $af['clave'] ?? '' }}">{{ $af['nombre'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">No. Afiliación / Póliza</label>
-                <input type="text" name="num_afiliacion" id="num_afiliacion" class="form-control text-uppercase">
-            </div>
-                <div class="col-md-2">
-                    <label class="form-label">Grupo Sanguíneo</label>
-                    <select name="grupo_sanguineo" id="grupo_sanguineo" class="form-select">
-                        <option value="NO ESPECIFICADO">NO ESPECIFICADO</option>
-                        <option value="O+">O+</option>
-                        <option value="O-">O-</option>
-                        <option value="A+">A+</option>
-                        <option value="A-">A-</option>
-                        <option value="B+">B+</option>
-                        <option value="B-">B-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB-">AB-</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Alergias</label>
-                    <input type="text" name="alergias" id="alergias" class="form-control text-uppercase" placeholder="NEGADAS">
-                </div>
-            </div>
-
-            <!-- Sección 3: Domicilio -->
-            <h4 class="text-primary border-bottom pb-1 mb-3">3. Domicilio de Residencia</h4>
-            <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <label class="form-label required">Estado</label>
-                    <select name="estado" id="estado" class="form-select" onchange="cargarMunicipios(this.value)" required>
-                        <option value="">Seleccione estado...</option>
-                        @foreach ($catalogos['estados'] as $edo)
-                            <option value="{{ $edo }}">{{ $edo }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label required">Municipio</label>
-                    <select name="municipio" id="municipio" class="form-select" required>
-                        <option value="">Seleccione estado primero...</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label required">Localidad</label>
-                    <input type="text" name="localidad" id="localidad" class="form-control text-uppercase" placeholder="Ej. PETO" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label required">Localidad (INEGI)</label>
-                    <input type="hidden" name="localidad" id="localidad">
-                    <select id="select_localidad" class="form-select" onchange="syncSelectText(this, 'localidad')" required>
-                        <option value="">Seleccione municipio...</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label required">Tipo Vialidad</label>
-                    <input type="hidden" name="tipo_vialidad_nombre" id="tipo_vialidad_nombre" value="CALLE">
-                    <select name="tipo_vialidad_id" id="tipo_vialidad_id" class="form-select" onchange="syncSelectText(this, 'tipo_vialidad_nombre')" required>
-                        @foreach ($catalogos['tipos_vialidad'] as $tv)
-                            <option value="{{ $tv['id'] ?? $tv['clave'] ?? 5 }}">{{ $tv['nombre'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-5">
-                    <label class="form-label required">Nombre de Vialidad (Calle)</label>
-                    <input type="text" name="nombre_vialidad" id="nombre_vialidad" class="form-control text-uppercase" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">No. Exterior</label>
-                    <input type="text" name="numero_exterior" id="numero_exterior" class="form-control text-uppercase" placeholder="S/N">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">C.P.</label>
-                    <input type="text" name="codigo_postal" id="codigo_postal" class="form-control" maxlength="5">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label required">Colonia / Asentamiento</label>
-                    <input type="text" name="nombre_asentamiento" id="nombre_asentamiento" class="form-control text-uppercase" required>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Teléfono de Contacto</label>
-                    <input type="text" name="telefono" id="telefono" class="form-control" maxlength="15">
-                </div>
-            </div>
-
-            <!-- Sección 4: Localización Física en Archivo -->
-            <h4 class="text-primary border-bottom pb-1 mb-3">4. Ubicación Física en Archivo</h4>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label">Pasillo / Anaquel</label>
-                    <input type="text" name="pasillo" id="pasillo" class="form-control text-uppercase" placeholder="Ej. A-1">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Estante / Entrepaño</label>
-                    <input type="text" name="estante" id="estante" class="form-control text-uppercase" placeholder="Ej. E-04">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Caja / Nivel</label>
-                    <input type="text" name="caja_nivel" id="caja_nivel" class="form-control text-uppercase" placeholder="Ej. C-12">
-                </div>
-            </div>
-        </fieldset>
+        </form>
     </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Understood</button>
-      </div>
-      </form>
-    </div>
-  </div>
 </div>
 
+<!-- MODALES EDITAR PACIENTE (Uno por fila, igual que Roles) -->
+@foreach ($pacientes as $paciente)
+    @php $editModalId = 'modal-paciente-edit-' . $paciente->id_paciente; @endphp
+    <div class="modal modal-blur fade js-modal-paciente-edit" id="{{ $editModalId }}" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" action="{{ route('pacientes.update', $paciente->id_paciente) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-header bg-success">
+                    <h5 class="modal-title text-white">
+                        <i class="ti ti-edit icon me-1"></i> Editar Expediente: {{ $paciente->num_expediente }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+                </div>
+                <div class="modal-body">
+                    @if (session('open_modal') === $editModalId && $errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @include('pacientes.partials.form-fields', [
+                        'catalogos' => $catalogos,
+                        'paciente'  => $paciente,
+                        'modalId'   => $editModalId,
+                    ])
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success"><i class="ti ti-check icon"></i> Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endforeach
 
 
     <script>
+        
         window.PacienteConfig = {
             baseUrl: "{{ url('/pacientes') }}",
             storeUrl: "{{ route('pacientes.store') }}",
-            buscarAjaxUrl: "{{ route('pacientes.buscarAjax') }}"
+            
         };
     </script>
-    <script src="{{ asset('js/') }}"></script>
 @endsection
-          
+@push('js')
+<script>
+    const BASE_PACIENTES_URL = "{{ url('/pacientes') }}";
+
+    async function cargarMunicipiosEnModal(modal) {
+        const selectEstado = modal.querySelector('.js-estado');
+        const selectMun = modal.querySelector('.js-municipio');
+        if (!selectEstado || !selectMun) return;
+
+        const estado = selectEstado.value;
+        const munGuardado = selectMun.dataset.selected || '';
+
+        if (!estado) {
+            selectMun.innerHTML = '<option value="">Seleccione estado primero...</option>';
+            return;
+        }
+
+        selectMun.innerHTML = '<option value="">Cargando...</option>';
+        const res = await fetch(`${BASE_PACIENTES_URL}/municipios/${encodeURIComponent(estado)}`);
+        const municipios = await res.json();
+
+        selectMun.innerHTML = '<option value="">Seleccione municipio...</option>' +
+            municipios.map(m => `<option value="${m}">${m}</option>`).join('');
+
+        if (munGuardado) {
+            const match = Array.from(selectMun.options).find(
+                opt => opt.value.toUpperCase() === munGuardado.toUpperCase()
+            );
+            if (match) selectMun.value = match.value;
+            selectMun.dataset.selected = ''; // limpiar para futuros cambios manuales
+        }
+    }
+
+    function openModal(modalId) {
+        var modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.classList.add('show');
+        modal.style.display = 'block';
+        modal.setAttribute('aria-modal', 'true');
+        modal.removeAttribute('aria-hidden');
+
+        var backdrop = document.createElement('div');
+        backdrop.className = 'modal-backdrop fade show';
+        document.body.appendChild(backdrop);
+        document.body.classList.add('modal-open');
+
+        cargarMunicipiosEnModal(modal);
+
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.style.display = 'none';
+            modal.setAttribute('aria-hidden', 'true');
+            modal.removeAttribute('aria-modal');
+            backdrop.remove();
+            document.body.classList.remove('modal-open');
+        }
+        modal.querySelectorAll('[data-bs-dismiss="modal"]').forEach(el => el.addEventListener('click', closeModal));
+        backdrop.addEventListener('click', closeModal);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Delegación de eventos para todos los modales (crear y editar)
+        document.addEventListener('change', function (e) {
+            const modal = e.target.closest('.modal');
+            if (!modal) return;
+
+            // 1. Cambio de estado -> cargar municipios
+            if (e.target.classList.contains('js-estado')) {
+                cargarMunicipiosEnModal(modal);
+            }
+
+            // 2. Sincronizar texto de selects hacia input hidden hermano
+            if (e.target.classList.contains('js-sync-select')) {
+                const hidden = e.target.parentElement.querySelector('.js-sync-target');
+                if (hidden) hidden.value = e.target.options[e.target.selectedIndex]?.text ?? '';
+            }
+
+            // 3. Toggle expediente provisional
+            if (e.target.classList.contains('js-es-provisional')) {
+                const esProv = e.target.checked;
+                modal.querySelector('.js-div-tipo-provisional').style.display = esProv ? 'block' : 'none';
+                const curp = modal.querySelector('.js-curp');
+                curp.disabled = esProv;
+                if (esProv) curp.value = '';
+                if (!esProv) modal.querySelector('.js-div-id-madre').style.display = 'none';
+            }
+
+            if (e.target.classList.contains('js-tipo-provisional')) {
+                modal.querySelector('.js-div-id-madre').style.display = e.target.value === '1' ? 'block' : 'none';
+            }
+
+            // 4. Calcular edad
+            if (e.target.classList.contains('js-fecha-nacimiento') && e.target.value) {
+                const hoy = new Date();
+                const nac = new Date(e.target.value);
+                let edad = hoy.getFullYear() - nac.getFullYear();
+                const m = hoy.getMonth() - nac.getMonth();
+                if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+                modal.querySelector('.js-edad').value = Math.max(0, edad);
+                modal.querySelector('.js-clave-edad').value = 3;
+            }
+        });
+
+        // Cargar municipios automáticamente cuando Bootstrap abre un modal de edición
+        document.querySelectorAll('.js-modal-paciente-edit').forEach(modal => {
+            modal.addEventListener('show.bs.modal', function () {
+                cargarMunicipiosEnModal(modal);
+            });
+        });
+
+        @if (session('open_modal'))
+            openModal('{{ session('open_modal') }}');
+        @endif
+    });
+</script>
+@endpush
