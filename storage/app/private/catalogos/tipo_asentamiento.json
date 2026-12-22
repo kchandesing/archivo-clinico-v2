@@ -1,0 +1,170 @@
+ [
+    {
+      "id": "1",
+      "descripcion": "AEROPUERTO"
+    },
+    {
+      "id": "2",
+      "descripcion": "AMPLIACIÓN"
+    },
+    {
+      "id": "3",
+      "descripcion": "BARRIO"
+    },
+    {
+      "id": "4",
+      "descripcion": "CANTÓN"
+    },
+    {
+      "id": "5",
+      "descripcion": "CIUDAD"
+    },
+    {
+      "id": "6",
+      "descripcion": "CIUDAD INDUSTRIAL"
+    },
+    {
+      "id": "7",
+      "descripcion": "COLONIA"
+    },
+    {
+      "id": "8",
+      "descripcion": "CONDOMINIO"
+    },
+    {
+      "id": "9",
+      "descripcion": "CONJUNTO HABITACIONAL"
+    },
+    {
+      "id": "10",
+      "descripcion": "CORREDOR INDUSTRIAL"
+    },
+    {
+      "id": "11",
+      "descripcion": "COTO"
+    },
+    {
+      "id": "12",
+      "descripcion": "CUARTEL"
+    },
+    {
+      "id": "13",
+      "descripcion": "EJIDO"
+    },
+    {
+      "id": "14",
+      "descripcion": "EXHACIENDA"
+    },
+    {
+      "id": "15",
+      "descripcion": "FRACCIÓN"
+    },
+    {
+      "id": "16",
+      "descripcion": "FRACCIONAMIENTO"
+    },
+    {
+      "id": "17",
+      "descripcion": "GRANJA"
+    },
+    {
+      "id": "18",
+      "descripcion": "HACIENDA"
+    },
+    {
+      "id": "19",
+      "descripcion": "INGENIO"
+    },
+    {
+      "id": "20",
+      "descripcion": "MANZANA"
+    },
+    {
+      "id": "21",
+      "descripcion": "PARAJE"
+    },
+    {
+      "id": "22",
+      "descripcion": "PARQUE INDUSTRIAL"
+    },
+    {
+      "id": "23",
+      "descripcion": "PRIVADA"
+    },
+    {
+      "id": "24",
+      "descripcion": "PROLONGACIÓN"
+    },
+    {
+      "id": "25",
+      "descripcion": "PUEBLO"
+    },
+    {
+      "id": "26",
+      "descripcion": "PUERTO"
+    },
+    {
+      "id": "27",
+      "descripcion": "RANCHERÍA"
+    },
+    {
+      "id": "28",
+      "descripcion": "RANCHO"
+    },
+    {
+      "id": "29",
+      "descripcion": "REGIÓN"
+    },
+    {
+      "id": "30",
+      "descripcion": "RESIDENCIAL"
+    },
+    {
+      "id": "31",
+      "descripcion": "RINCONADA"
+    },
+    {
+      "id": "32",
+      "descripcion": "SECCIÓN"
+    },
+    {
+      "id": "33",
+      "descripcion": "SECTOR"
+    },
+    {
+      "id": "34",
+      "descripcion": "SUPERMANZANA"
+    },
+    {
+      "id": "35",
+      "descripcion": "UNIDAD"
+    },
+    {
+      "id": "36",
+      "descripcion": "UNIDAD HABITACIONAL"
+    },
+    {
+      "id": "37",
+      "descripcion": "VILLA"
+    },
+    {
+      "id": "38",
+      "descripcion": "ZONA FEDERAL"
+    },
+    {
+      "id": "39",
+      "descripcion": "ZONA INDUSTRIAL"
+    },
+    {
+      "id": "40",
+      "descripcion": "ZONA MILITAR"
+    },
+    {
+      "id": "41",
+      "descripcion": "NINGUNO"
+    },
+    {
+      "id": "43",
+      "descripcion": "ZONA NAVAL"
+    }
+  ]
