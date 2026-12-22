@@ -30,6 +30,7 @@ require __DIR__.'/auth.php';
     Route::get('/pacientes/{id}/editar', [PacienteController::class, 'edit'])->name('pacientes.edit');
     Route::put('/pacientes/{id}', [PacienteController::class, 'update'])->name('pacientes.update');
     Route::delete('/pacientes/{id}', [PacienteController::class, 'destroy'])->name('pacientes.destroy');
+    Route::get('/pacientes/{id}/pdf/{formato}', [PacienteController::class, 'generarPdf'])->name('pacientes.pdf');
     
 
     // Módulo de Gestión de Personal (Administrador y Responsable/Gerente)

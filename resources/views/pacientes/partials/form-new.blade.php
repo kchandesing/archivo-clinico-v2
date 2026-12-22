@@ -130,7 +130,7 @@
     <div class="col-md-2">
         <label class="form-label">Grupo Sanguíneo</label>
         <select name="grupo_sanguineo" class="form-select">
-            @foreach (['SE IGNORA', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'] as $gs)
+            @foreach (['SE IGNORA', 'O +', 'O -', 'A +', 'A -', 'B +', 'B -', 'AB +', 'AB -'] as $gs)
                 <option value="{{ $gs }}" >{{ $gs }}</option>
             @endforeach
         </select>

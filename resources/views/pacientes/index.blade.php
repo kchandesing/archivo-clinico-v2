@@ -103,7 +103,7 @@
                     </thead>
                     <tbody>
                         @forelse ($pacientes as $paciente)
-                            <tr style="cursor: pointer;" onclick='cargarPacienteEnModal(@json($paciente))'>
+                            <tr style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#modal-paciente-ver-{{ $paciente->id_paciente }}">
                                 <td class="fw-bold text-primary">
                                     {{ $paciente->num_expediente }}
                                     @if ($paciente->es_provisional)
@@ -129,7 +129,7 @@
                                         <span class="text-muted small">Sin asignar</span>
                                     @endif
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" onclick="event.stopPropagation()">
                                     <button type="button" class="btn btn-sm btn-outline-success"
                                         data-bs-toggle="modal" data-bs-target="#modal-paciente-edit-{{ $paciente->id_paciente }}">
                                         <i class="ti ti-edit icon"></i> Editar
@@ -152,6 +152,29 @@
         </div>
     </div>
 </div>
+<!-- MODALES VER PACIENTE (Solo lectura, uno por fila) -->
+@foreach ($pacientes as $paciente)
+    <div class="modal modal-blur fade" id="modal-paciente-ver-{{ $paciente->id_paciente }}" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-info">
+                    <h5 class="modal-title text-white">
+                        <i class="ti ti-eye icon me-1"></i> Expediente Clínico: {{ $paciente->num_expediente }} 
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: brightness(0) invert(1);"></button>
+                </div>
+                <div class="modal-body">
+                    @include('pacientes.partials.form-view', [
+                        'paciente' => $paciente,
+                    ])
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endforeach
 
 <!-- MODAL CREAR PACIENTE -->
 <div class="modal modal-blur fade" id="modal-paciente-nuevo" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
