@@ -21,7 +21,20 @@ class UpdatePacienteRequest extends FormRequest
             // Identificación y Tipo de Expediente
             'es_provisional'           => ['boolean'],
             'tipo_provisional_id'      => [$esProvisional ? 'required' : 'nullable', 'in:1,2'],
-            'id_paciente_madre'        => ['required_if:tipo_provisional_id,1', 'nullable', 'exists:pacientes,id_paciente'],
+            'expediente_o_curp_madre' => ['required_if:tipo_provisional_id,1','nullable','string','max:25',
+                                            function ($attribute, $value, $fail) {
+                                                if ($this->input('tipo_provisional_id') == 1 && !empty($value)) {
+                                                    $termino = mb_strtoupper(trim($value), 'UTF-8');
+                                                    $existe = \App\Models\Pacientes::where('num_expediente', $termino)
+                                                        ->orWhere('curp', $termino)
+                                                        ->exists();
+
+                                                    if (!$existe) {
+                                                        $fail('No se encontró ninguna madre registrada con esa CURP o Número de Expediente.');
+                                                    }
+                                                }
+                                            },
+                                        ],
             'num_expediente'           => [
                 'required',
                 'string',

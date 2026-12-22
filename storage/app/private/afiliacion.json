@@ -1,9 +1,0 @@
-[
-  { "id": 0, "nombre": "NO ESPECIFICADO" },
-  { "id": 1, "nombre": "NINGUNA" },
-  { "id": 2, "nombre": "IMSS" },
-  { "id": 3, "nombre": "ISSSTE" },
-  { "id": 4, "nombre": "PEMEX" },
-  { "id": 14, "nombre": "OPD IMSS BIENESTAR" },
-  { "id": 99, "nombre": "SE IGNORA" }
-]

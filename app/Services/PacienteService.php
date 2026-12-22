@@ -13,7 +13,7 @@ class PacienteService
      */
     public function paginarConFiltros(array $filtros = [], int $porPagina = 15): LengthAwarePaginator
     {
-        return Pacientes::with(['direccion', 'localizacion'])
+        return Pacientes::with(['direccion', 'localizacion', 'madre'])
             ->when(!empty($filtros['num_expediente']), function ($query) use ($filtros) {
                 $query->where('num_expediente', 'ILIKE', '%' . trim($filtros['num_expediente']) . '%');
             })
@@ -43,7 +43,7 @@ class PacienteService
     {
         $termino = trim($termino);
 
-        return Pacientes::with(['direccion', 'localizacion'])
+        return Pacientes::with(['direccion', 'localizacion', 'madre'])
             ->when($tipo === 'curp', function ($query) use ($termino) {
                 $query->where('curp', 'ILIKE', "%{$termino}%");
             })

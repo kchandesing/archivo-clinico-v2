@@ -46,7 +46,18 @@ class PacienteController extends Controller
     public function store(StorePacienteRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request) {
+
             $esProvisional = $request->boolean('es_provisional');
+
+            // Buscar el ID interno de la madre si es Recién Nacido (tipo 1)
+                $idMadre = null;
+                if ($esProvisional && (int) $request->tipo_provisional_id === 1 && $request->filled('expediente_o_curp_madre')) {
+                    $terminoMadre = mb_strtoupper(trim($request->expediente_o_curp_madre), 'UTF-8');
+                    $madre = Pacientes::where('num_expediente', $terminoMadre)
+                        ->orWhere('curp', $terminoMadre)
+                        ->first();
+                    $idMadre = $madre?->id_paciente;
+                }
 
             // Si es transitorio (tipo 2), el trigger de PostgreSQL espera la palabra 'PROVISIONAL'
             $numExpediente = $request->num_expediente;
@@ -58,7 +69,7 @@ class PacienteController extends Controller
 
             $paciente = Pacientes::create([
                 'num_expediente'           => mb_strtoupper(trim($numExpediente), 'UTF-8'),
-                'id_paciente_madre'        => $esProvisional && (int) $request->tipo_provisional_id === 1 ? $request->id_paciente_madre : null,
+                'id_paciente_madre'        => $idMadre,
                 'tipo_provisional_id'      => $esProvisional ? $request->tipo_provisional_id : null,
                 'nombres'                  => mb_strtoupper(trim($request->nombres), 'UTF-8'),
                 'apellido_paterno'         => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),
@@ -125,14 +136,27 @@ class PacienteController extends Controller
 
     public function update(UpdatePacienteRequest $request, string $id): RedirectResponse
     {
+
+        
+
         $paciente = Pacientes::findOrFail($id);
 
         DB::transaction(function () use ($request, $paciente) {
             $esProvisional = $request->boolean('es_provisional');
 
+            // Buscar el ID interno de la madre si es Recién Nacido (tipo 1)
+                $idMadre = null;
+                if ($esProvisional && (int) $request->tipo_provisional_id === 1 && $request->filled('expediente_o_curp_madre')) {
+                    $terminoMadre = mb_strtoupper(trim($request->expediente_o_curp_madre), 'UTF-8');
+                    $madre = Pacientes::where('num_expediente', $terminoMadre)
+                        ->orWhere('curp', $terminoMadre)
+                        ->first();
+                    $idMadre = $madre?->id_paciente;
+                }
+
             $paciente->update([
                 'num_expediente'           => mb_strtoupper(trim($request->num_expediente), 'UTF-8'),
-                'id_paciente_madre'        => $esProvisional && (int) $request->tipo_provisional_id === 1 ? $request->id_paciente_madre : null,
+                'id_paciente_madre'        => $idMadre,
                 'tipo_provisional_id'      => $esProvisional ? $request->tipo_provisional_id : null,
                 'nombres'                  => mb_strtoupper(trim($request->nombres), 'UTF-8'),
                 'apellido_paterno'         => mb_strtoupper(trim($request->apellido_paterno), 'UTF-8'),

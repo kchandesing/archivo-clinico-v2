@@ -22,20 +22,22 @@
     <div class="page-body">
         <div class="container-xl">
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible" role="alert">
-                    <div class="d-flex">
-                        <div><i class="ti ti-alert-circle icon alert-icon"></i></div>
-                        <div>
-                            <h4 class="alert-title">Verifica los datos del expediente:</h4>
-                            <ul class="mb-0">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
-                </div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error de Validación',
+                            html: `
+                                <ul class="text-start">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            `,
+                            confirmButtonText: 'Cerrar'
+                        });
+                    });
+                </script>
             @endif
 
             <!-- Bandeja de búsqueda por filtrado -->
@@ -115,7 +117,7 @@
                                 </td>
                                 <td>
                                     {{ $paciente->sexo_nombre }} · {{ $paciente->edad }}
-                                    {{ $paciente->clave_edad_id == 1 ? 'Hrs' : ($paciente->clave_edad_id == 2 ? 'Meses' : 'Años') }}
+                                    {{ $paciente->clave_edad_id == 1 ? 'HRS' : ($paciente->clave_edad_id == 2 ? 'MESES' : 'AÑOS') }}
                                 </td>
                                 <td>
                                     <span class="badge bg-azure-lt">{{ $paciente->afiliacion_nombre }}</span>
@@ -171,7 +173,7 @@
                     </div>
                 @endif
 
-                @include('pacientes.partials.form-fields', [
+                @include('pacientes.partials.form-new', [
                     'catalogos' => $catalogos,
                     'modalId'   => 'modal-paciente-nuevo',
                 ])
@@ -209,7 +211,7 @@
                         </div>
                     @endif
 
-                    @include('pacientes.partials.form-fields', [
+                    @include('pacientes.partials.form-edit', [
                         'catalogos' => $catalogos,
                         'paciente'  => $paciente,
                         'modalId'   => $editModalId,
@@ -267,6 +269,37 @@
         }
     }
 
+    function actualizarCamposProvisional(modal) {
+        const chkProvisional = modal.querySelector('.js-es-provisional');
+        const selectTipo     = modal.querySelector('.js-tipo-provisional');
+        if (!chkProvisional) return;
+
+        const esProv = chkProvisional.checked;
+        const esRecienNacido = esProv && selectTipo && selectTipo.value === '1';
+
+        const divTipo  = modal.querySelector('.js-div-tipo-provisional');
+        const divMadre = modal.querySelector('.js-div-madre');
+        const divExp   = modal.querySelector('.js-div-expediente');
+        const divCurp  = modal.querySelector('.js-div-curp');
+
+        const inputMadre = modal.querySelector('.js-input-madre');
+        const inputExp   = modal.querySelector('.js-input-expediente');
+        const inputCurp  = modal.querySelector('.js-input-curp');
+
+        if (divTipo)  divTipo.style.display  = esProv ? 'block' : 'none';
+        if (divMadre) divMadre.style.display = esRecienNacido ? 'block' : 'none';
+        if (divExp)   divExp.style.display   = esProv ? 'none' : 'block';
+        if (divCurp)  divCurp.style.display  = esProv ? 'none' : 'block';
+
+        if (inputMadre) inputMadre.required = esRecienNacido;
+        if (inputExp)   inputExp.required   = !esProv;
+        if (inputCurp)  inputCurp.required  = !esProv;
+
+        if (!esProv && selectTipo) selectTipo.value = '';
+        if (!esRecienNacido && inputMadre) inputMadre.value = '';
+        if (esProv && inputCurp) inputCurp.value = '';
+    }
+
     function openModal(modalId) {
         var modal = document.getElementById(modalId);
         if (!modal) return;
@@ -281,6 +314,7 @@
         document.body.classList.add('modal-open');
 
         cargarMunicipiosEnModal(modal);
+        actualizarCamposProvisional(modal);
 
         function closeModal() {
             modal.classList.remove('show');
@@ -311,18 +345,9 @@
                 if (hidden) hidden.value = e.target.options[e.target.selectedIndex]?.text ?? '';
             }
 
-            // 3. Toggle expediente provisional
-            if (e.target.classList.contains('js-es-provisional')) {
-                const esProv = e.target.checked;
-                modal.querySelector('.js-div-tipo-provisional').style.display = esProv ? 'block' : 'none';
-                const curp = modal.querySelector('.js-curp');
-                curp.disabled = esProv;
-                if (esProv) curp.value = '';
-                if (!esProv) modal.querySelector('.js-div-id-madre').style.display = 'none';
-            }
-
-            if (e.target.classList.contains('js-tipo-provisional')) {
-                modal.querySelector('.js-div-id-madre').style.display = e.target.value === '1' ? 'block' : 'none';
+            // 3. Toggle expediente provisional (Tipo 1 Recién Nacido / Tipo 2 Transitorio)
+            if (e.target.classList.contains('js-es-provisional') || e.target.classList.contains('js-tipo-provisional')) {
+                actualizarCamposProvisional(modal);
             }
 
             // 4. Calcular edad
@@ -337,12 +362,16 @@
             }
         });
 
-        // Cargar municipios automáticamente cuando Bootstrap abre un modal de edición
+        // Cargar municipios y estado provisional cuando Bootstrap abre un modal de edición
         document.querySelectorAll('.js-modal-paciente-edit').forEach(modal => {
             modal.addEventListener('show.bs.modal', function () {
                 cargarMunicipiosEnModal(modal);
+                actualizarCamposProvisional(modal);
             });
         });
+
+        // Inicializar estado provisional al cargar la página
+        document.querySelectorAll('.modal').forEach(modal => actualizarCamposProvisional(modal));
 
         @if (session('open_modal'))
             openModal('{{ session('open_modal') }}');
@@ -350,3 +379,4 @@
     });
 </script>
 @endpush
+
