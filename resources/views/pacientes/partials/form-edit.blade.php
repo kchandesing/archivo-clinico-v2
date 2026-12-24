@@ -99,7 +99,7 @@
     </div>
     <div class="col-md-2">
         <label class="form-label required">Unidad Edad</label>
-        <select name="clave_edad_id" class="form-select js-clave-edad" required>
+        <select name="clave_edad_id" class="form-select js-clave-edad text-uppercase " required>
             <option value="3" {{ $val('clave_edad_id', 3) == 3 ? 'selected' : '' }}>Años</option>
             <option value="2" {{ $val('clave_edad_id') == 2 ? 'selected' : '' }}>Meses</option>
             <option value="1" {{ $val('clave_edad_id') == 1 ? 'selected' : '' }}>Horas / Días</option>
@@ -108,7 +108,7 @@
     <div class="col-md-2">
         <label class="form-label required">Sexo</label>
         <input type="hidden" name="sexo_nombre" class="js-sync-target" value="{{ $val('sexo_nombre') }}">
-        <select name="sexo_id" class="form-select js-sync-select" required>
+        <select name="sexo_id" class="form-select js-sync-select text-uppercase" required>
             <option value="">Seleccione...</option>
             @foreach ($catalogos['sexos'] as $sexo)
                 @php $sId = $sexo['id'] ?? $sexo['clave'] ?? ''; @endphp
@@ -119,7 +119,7 @@
     <div class="col-md-3">
         <label class="form-label required">Entidad Nacimiento</label>
         <input type="hidden" name="entidad_nacimiento" class="js-sync-target" value="{{ $val('entidad_nacimiento', 'Yucatán') }}">
-        <select name="entidad_nacimiento_id" class="form-select js-sync-select" required>
+        <select name="entidad_nacimiento_id" class="form-select js-sync-select text-uppercase" required>
             <option value="">Seleccione...</option>
             @foreach ($catalogos['estados'] as $index => $edo)
                 @php
@@ -134,7 +134,7 @@
     </div>
     <div class="col-md-2">
         <label class="form-label required">Migrante</label>
-        <select name="es_migrante_retornado_id" class="form-select" required>
+        <select name="es_migrante_retornado_id" class="form-select text-uppercase" required>
             <option value="2" {{ $val('es_migrante_retornado_id', 2) == 2 ? 'selected' : '' }}>No</option>
             <option value="1" {{ $val('es_migrante_retornado_id') == 1 ? 'selected' : '' }}>Sí</option>
             <option value="9" {{ $val('es_migrante_retornado_id') == 9 ? 'selected' : '' }}>Se ignora</option>
@@ -143,7 +143,7 @@
     <div class="col-md-4">
         <label class="form-label required">Afiliación</label>
         <input type="hidden" name="afiliacion_nombre" class="js-sync-target" value="{{ $val('afiliacion_nombre') }}">
-        <select name="afiliacion_id" class="form-select js-sync-select" required>
+        <select name="afiliacion_id" class="form-select js-sync-select text-uppercase" required>
             <option value="">Seleccione...</option>
             @foreach ($catalogos['afiliaciones'] as $af)
                 @php $afId = $af['id'] ?? $af['clave'] ?? ''; @endphp
@@ -157,7 +157,7 @@
     </div>
     <div class="col-md-2">
         <label class="form-label">Grupo Sanguíneo</label>
-        <select name="grupo_sanguineo" class="form-select">
+        <select name="grupo_sanguineo" class="form-select text-uppercase">
             @foreach (['SE IGNORA', 'O +', 'O -', 'A +', 'A -', 'B +', 'B -', 'AB +', 'AB -'] as $gs)
                 <option value="{{ $gs }}" {{ $val('grupo_sanguineo', 'SE IGNORA') === $gs ? 'selected' : '' }}>{{ $gs }}</option>
             @endforeach
@@ -174,7 +174,7 @@
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <label class="form-label required">Estado</label>
-        <select name="estado" class="form-select js-estado" required>
+        <select name="estado" class="form-select js-estado text-uppercase" required>
             <option value="">Seleccione estado...</option>
             @foreach ($catalogos['estados'] as $edo)
                 <option value="{{ $edo }}" {{ mb_strtoupper($estadoActual, 'UTF-8') === mb_strtoupper($edo, 'UTF-8') ? 'selected' : '' }}>
@@ -185,7 +185,7 @@
     </div>
     <div class="col-md-4">
         <label class="form-label required">Municipio</label>
-        <select name="municipio" class="form-select js-municipio" data-selected="{{ $municipioActual }}" required>
+        <select name="municipio" class="form-select js-municipio text-uppercase" data-selected="{{ $municipioActual }}" required>
             <option value="">Seleccione estado primero...</option>
         </select>
     </div>
@@ -197,7 +197,7 @@
     <div class="col-md-3">
         <label class="form-label required">Tipo Vialidad</label>
         <input type="hidden" name="tipo_vialidad_nombre" class="js-sync-target" value="{{ $dirVal('tipo_vialidad_nombre', 'CALLE') }}">
-        <select name="tipo_vialidad_id" class="form-select js-sync-select" required>
+        <select name="tipo_vialidad_id" class="form-select js-sync-select text-uppercase" required>
             @foreach ($catalogos['tipos_vialidad'] as $tv)
                 @php $tvId = $tv['id'] ?? $tv['clave'] ?? 5; @endphp
                 <option value="{{ $tvId }}" {{ $dirVal('tipo_vialidad_id', 5) == $tvId ? 'selected' : '' }}>{{ $tv['nombre'] }}</option>
@@ -219,7 +219,7 @@
     <div class="col-md-3">
         <label class="form-label required">Tipo Asentamiento</label>
         <input type="hidden" name="tipo_asentamiento_nombre" class="js-sync-target" value="{{ $dirVal('tipo_asentamiento_nombre', 'COLONIA') }}">
-        <select name="tipo_asentamiento_id" class="form-select js-sync-select" required>
+        <select name="tipo_asentamiento_id" class="form-select js-sync-select text-uppercase" required>
             @foreach ($catalogos['tipos_asentamiento'] as $ta)
                 @php $taId = $ta['id'] ?? $ta['clave'] ?? 1; @endphp
                 <option value="{{ $taId }}" {{ $dirVal('tipo_asentamiento_id', 1) == $taId ? 'selected' : '' }}>{{ $ta['descripcion'] }}</option>
