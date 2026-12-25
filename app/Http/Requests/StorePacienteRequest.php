@@ -53,7 +53,7 @@ class StorePacienteRequest extends FormRequest
             'apellido_materno'         => ['nullable', 'string', 'max:100'],
             'fecha_nacimiento'         => ['required', 'date', 'before_or_equal:today'],
             'edad'                     => ['required', 'integer', 'min:0'],
-            'clave_edad_id'            => ['required', 'integer', 'in:1,2,3'], // 1-Horas, 2-Meses, 3-Años
+            'clave_edad_id'            => ['required', 'integer', 'in:1,2,3,4'], // 1-Horas, 2-Meses, 3-Años, 4-Días
             'sexo_id'                  => ['required', 'integer'],
             'sexo_nombre'              => ['required', 'string', 'max:20'],
             'entidad_nacimiento_id'    => ['required', 'integer'],

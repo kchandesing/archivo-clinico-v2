@@ -117,7 +117,7 @@
                                 </td>
                                 <td>
                                     {{ $paciente->sexo_nombre }} · {{ $paciente->edad }}
-                                    {{ $paciente->clave_edad_id == 1 ? 'HRS' : ($paciente->clave_edad_id == 2 ? 'MESES' : 'AÑOS') }}
+                                    {{ $paciente->clave_edad_id == 1 ? 'HRS' : ($paciente->clave_edad_id == 4 ? 'DÍAS' : ($paciente->clave_edad_id == 2 ? 'MESES' : 'AÑOS')) }}
                                 </td>
                                 <td>
                                     <span class="badge bg-azure-lt">{{ $paciente->afiliacion_nombre }}</span>

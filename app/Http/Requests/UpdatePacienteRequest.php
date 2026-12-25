@@ -54,7 +54,7 @@ class UpdatePacienteRequest extends FormRequest
             'apellido_materno'         => ['nullable', 'string', 'max:100'],
             'fecha_nacimiento'         => ['required', 'date', 'before_or_equal:today'],
             'edad'                     => ['required', 'integer', 'min:0'],
-            'clave_edad_id'            => ['required', 'integer', 'in:1,2,3'],
+            'clave_edad_id'            => ['required', 'integer', 'in:1,2,3,4'],
             'sexo_id'                  => ['required', 'integer'],
             'sexo_nombre'              => ['required', 'string', 'max:20'],
             'entidad_nacimiento_id'    => ['required', 'integer'],

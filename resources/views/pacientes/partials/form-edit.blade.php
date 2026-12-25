@@ -102,7 +102,8 @@
         <select name="clave_edad_id" class="form-select js-clave-edad text-uppercase " required>
             <option value="3" {{ $val('clave_edad_id', 3) == 3 ? 'selected' : '' }}>Años</option>
             <option value="2" {{ $val('clave_edad_id') == 2 ? 'selected' : '' }}>Meses</option>
-            <option value="1" {{ $val('clave_edad_id') == 1 ? 'selected' : '' }}>Horas / Días</option>
+            <option value="4" {{ $val('clave_edad_id') == 4 ? 'selected' : '' }}>Días</option>
+            <option value="1" {{ $val('clave_edad_id') == 1 ? 'selected' : '' }}>Horas</option>
         </select>
     </div>
     <div class="col-md-2">

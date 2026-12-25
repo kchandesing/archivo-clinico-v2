@@ -76,7 +76,8 @@
         <select name="clave_edad_id" class="form-select js-clave-edad text-uppercase" required>
             <option value="3" >Años</option>
             <option value="2" >Meses</option>
-            <option value="1" >Horas / Días</option>
+            <option value="4" >Días</option>
+            <option value="1" >Horas</option>
         </select>
     </div>
     <div class="col-md-2">
