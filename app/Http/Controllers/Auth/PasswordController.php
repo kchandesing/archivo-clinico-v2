@@ -27,7 +27,7 @@ class PasswordController extends Controller
         return back()->with('swal', [
                 'icon'  => 'success',
                 'title' => '¡Contraseña actualizada!',
-                'text'  => "La contraseña de {$usuario->name} ha sido restablecida.",
+                'text'  => "La contraseña de {$request->user()->name} ha sido restablecida.",
             ]);
     }
 }

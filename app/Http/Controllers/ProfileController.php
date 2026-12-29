@@ -9,23 +9,29 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile.
-     */
     public function show(Request $request): View
     {
         return view('profile.show', ['user' => $request->user()]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $datos = $request->validated();
+
+        $request->user()->update([
+            'nombres'          => mb_strtoupper(trim($datos['nombres']), 'UTF-8'),
+            'apellido_paterno' => mb_strtoupper(trim($datos['apellido_paterno']), 'UTF-8'),
+            'apellido_materno' => !empty($datos['apellido_materno'])
+                ? mb_strtoupper(trim($datos['apellido_materno']), 'UTF-8')
+                : null,
+        ]);
 
         return redirect()
             ->route('profile')
-            ->with('status', 'profile-updated');
+            ->with('swal', [
+                'icon'  => 'success',
+                'title' => '¡Perfil actualizado!',
+                'text'  => 'Tus datos personales se guardaron correctamente.',
+            ]);
     }
 }

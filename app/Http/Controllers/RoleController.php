@@ -29,14 +29,6 @@ class RoleController extends Controller
 
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -65,27 +57,12 @@ class RoleController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
-     public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
-         $role = $this->roleService->BuscarPorId($id);
+        $role = $this->roleService->BuscarPorId($id);
+        $modalId = 'modal-rol-edit-' . $role->id;
 
         $validator = Validator::make($request->all(), [
             'name' => [
@@ -95,6 +72,7 @@ class RoleController extends Controller
                 Rule::unique('roles', 'name')->ignore($role->id),
             ],
         ]);
+
         if ($validator->fails()) {
             return redirect()
                 ->route('rol.index')
@@ -108,9 +86,9 @@ class RoleController extends Controller
         return redirect()
             ->route('rol.index')
             ->with('swal', [
-                'icon' => 'info',
-                'title' => '¡actualizado!',
-                'text' => 'Rol Actualizado correctamente.',
+                'icon'  => 'info',
+                'title' => '¡Actualizado!',
+                'text'  => 'Rol actualizado correctamente.',
             ]);
     }
 

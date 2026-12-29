@@ -196,15 +196,22 @@ CREATE TABLE syslog_auditoria (
     fecha_evento TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 -- =============================================================================
--- APARTADO 8: DISPARADORES (TRIGGERS NATIVOS PL/PGSQL)
+-- APARTADO 8: SECUENCIAS Y DISPARADORES (TRIGGERS NATIVOS PL/PGSQL)
 -- =============================================================================
 
--- FUNCIÓN A: Auditoría Automática JSONB
+-- Secuencia exclusiva para folios provisionales transitorios (evita tocar pacientes_id_paciente_seq)
+CREATE SEQUENCE IF NOT EXISTS seq_expedientes_provisionales START WITH 1 INCREMENT BY 1;
+
+-- FUNCIÓN A: Auditoría Automática JSONB con Usuario Real de Laravel
 CREATE OR REPLACE FUNCTION procesar_auditoria_automatica()
 RETURNS TRIGGER AS $$
 DECLARE
     id_afectado INT;
+    usuario_id INT;
 BEGIN
+    -- Leer el ID de usuario inyectado por el middleware SetPostgresAuditUser
+    usuario_id := NULLIF(current_setting('myapp.usuario_actual', true), '')::INT;
+
     IF (TG_OP = 'DELETE') THEN
         CASE TG_TABLE_NAME
             WHEN 'pacientes' THEN id_afectado := OLD.id_paciente;
@@ -224,28 +231,35 @@ BEGIN
     END IF;
 
     IF (TG_OP = 'INSERT') THEN
-        INSERT INTO syslog_auditoria (nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
-        VALUES (TG_TABLE_NAME, TG_OP, id_afectado, NULL, to_jsonb(NEW));
+        INSERT INTO syslog_auditoria (id_usuario_ejecutor, nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
+        VALUES (usuario_id, TG_TABLE_NAME, TG_OP, id_afectado, NULL, to_jsonb(NEW));
         RETURN NEW;
     ELSIF (TG_OP = 'UPDATE') THEN
-        INSERT INTO syslog_auditoria (nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
-        VALUES (TG_TABLE_NAME, TG_OP, id_afectado, to_jsonb(OLD), to_jsonb(NEW));
+        INSERT INTO syslog_auditoria (id_usuario_ejecutor, nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
+        VALUES (usuario_id, TG_TABLE_NAME, TG_OP, id_afectado, to_jsonb(OLD), to_jsonb(NEW));
         RETURN NEW;
     ELSIF (TG_OP = 'DELETE') THEN
-        INSERT INTO syslog_auditoria (nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
-        VALUES (TG_TABLE_NAME, TG_OP, id_afectado, to_jsonb(OLD), NULL);
+        INSERT INTO syslog_auditoria (id_usuario_ejecutor, nombre_tabla, operacion, id_registro_afectado, datos_anteriores, datos_nuevos)
+        VALUES (usuario_id, TG_TABLE_NAME, TG_OP, id_afectado, to_jsonb(OLD), NULL);
         RETURN OLD;
     END IF;
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trg_auditoria_pacientes ON pacientes;
 CREATE TRIGGER trg_auditoria_pacientes AFTER INSERT OR UPDATE OR DELETE ON pacientes FOR EACH ROW EXECUTE FUNCTION procesar_auditoria_automatica();
+
+DROP TRIGGER IF EXISTS trg_auditoria_direcciones ON direcciones_pacientes;
 CREATE TRIGGER trg_auditoria_direcciones AFTER INSERT OR UPDATE OR DELETE ON direcciones_pacientes FOR EACH ROW EXECUTE FUNCTION procesar_auditoria_automatica();
+
+DROP TRIGGER IF EXISTS trg_auditoria_localizacion ON localizacion_fisica;
 CREATE TRIGGER trg_auditoria_localizacion AFTER INSERT OR UPDATE OR DELETE ON localizacion_fisica FOR EACH ROW EXECUTE FUNCTION procesar_auditoria_automatica();
+
+DROP TRIGGER IF EXISTS trg_auditoria_prestamos ON prestamos_expedientes;
 CREATE TRIGGER trg_auditoria_prestamos AFTER INSERT OR UPDATE OR DELETE ON prestamos_expedientes FOR EACH ROW EXECUTE FUNCTION procesar_auditoria_automatica();
 
--- FUNCIÓN B: Folios Provisionales (Recién Nacido y Transitorio)
+-- FUNCIÓN B: Folios Provisionales Concurrentes (Recién Nacido y Transitorio)
 CREATE OR REPLACE FUNCTION generar_folio_provisional()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -253,18 +267,28 @@ DECLARE
     consecutivo_hijo INT;
 BEGIN
     IF NEW.es_provisional = TRUE AND NEW.tipo_provisional_id = 1 THEN
-        SELECT num_expediente INTO folio_madre FROM pacientes WHERE id_paciente = NEW.id_paciente_madre;
-        SELECT COUNT(*) + 1 INTO consecutivo_hijo FROM pacientes WHERE id_paciente_madre = NEW.id_paciente_madre;
+        -- Bloquea la fila de la madre durante la transacción para evitar colisiones de gemelos/concurrencia
+        SELECT num_expediente INTO folio_madre
+        FROM pacientes
+        WHERE id_paciente = NEW.id_paciente_madre
+        FOR UPDATE;
+
+        SELECT COUNT(*) + 1 INTO consecutivo_hijo
+        FROM pacientes
+        WHERE id_paciente_madre = NEW.id_paciente_madre;
+
         NEW.num_expediente := folio_madre || '-H' || consecutivo_hijo;
 
     ELSIF NEW.es_provisional = TRUE AND NEW.tipo_provisional_id = 2 AND NEW.num_expediente = 'PROVISIONAL' THEN
-        NEW.num_expediente := 'PROV-' || TO_CHAR(CURRENT_DATE, 'YYYY') || '-' || LPAD(nextval('pacientes_id_paciente_seq')::text, 5, '0');
-        PERFORM setval('pacientes_id_paciente_seq', nextval('pacientes_id_paciente_seq') - 2);
+        -- Usa su propia secuencia atómica sin manipular la secuencia de la tabla
+        NEW.num_expediente := 'PROV-' || TO_CHAR(CURRENT_DATE, 'YYYY') || '-' || LPAD(nextval('seq_expedientes_provisionales')::text, 5, '0');
     END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trg_antes_insertar_paciente ON pacientes;
 CREATE TRIGGER trg_antes_insertar_paciente BEFORE INSERT ON pacientes FOR EACH ROW EXECUTE FUNCTION generar_folio_provisional();
 
 -- FUNCIÓN C: Sincronizar Estado Físico en Préstamos

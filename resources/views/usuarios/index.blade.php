@@ -47,13 +47,6 @@
                     });
                 });
             </script>
-                <!-- <div class="alert alert-success alert-dismissible" role="alert">
-                    <div class="d-flex">
-                        <div><i class="ti ti-check icon alert-icon me-2"></i></div>
-                        <div>{{ session('status') }}</div>
-                    </div>
-                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
-                </div> -->
             @endif
             @if (session('swal'))
                 <script>
@@ -86,17 +79,6 @@
                         });
                     });
                 </script>
-                <!-- <div class="alert alert-danger alert-dismissible" role="alert">
-                    <div class="d-flex">
-                        <div><i class="ti ti-alert-circle icon alert-icon me-2"></i></div>
-                        <div>
-                            @foreach ($errors->all() as $error)
-                                <div>{{ $error }}</div>
-                            @endforeach
-                        </div>
-                    </div>
-                    <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
-                </div> -->
             @endif
 
             <!-- Tabla de Usuarios -->

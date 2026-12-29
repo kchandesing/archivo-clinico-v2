@@ -30,19 +30,33 @@
                     @csrf
                     @method('PATCH')
 
-                    <div class="mb-3">
-                        <label class="form-label" for="name">{{ __('Name') }}</label>
-                        <input
-                            type="text"
-                            class="form-control @error('name') is-invalid @enderror"
-                            id="name"
-                            name="name"
-                            value="{{ old('name', $user->name) }}"
-                            required
-                            autofocus>
-                        @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label required" for="nombres">Nombre(s)</label>
+                            <input type="text" class="form-control text-uppercase @error('nombres') is-invalid @enderror"
+                                id="nombres" name="nombres" value="{{ old('nombres', $user->nombres) }}" required autofocus>
+                            @error('nombres')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label required" for="apellido_paterno">Primer Apellido</label>
+                            <input type="text" class="form-control text-uppercase @error('apellido_paterno') is-invalid @enderror"
+                                id="apellido_paterno" name="apellido_paterno" value="{{ old('apellido_paterno', $user->apellido_paterno) }}" required>
+                            @error('apellido_paterno')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="apellido_materno">Segundo Apellido</label>
+                            <input type="text" class="form-control text-uppercase @error('apellido_materno') is-invalid @enderror"
+                                id="apellido_materno" name="apellido_materno" value="{{ old('apellido_materno', $user->apellido_materno) }}">
+                            @error('apellido_materno')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
 
                     <div class="mb-3">

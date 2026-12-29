@@ -122,6 +122,14 @@ class UsuarioController extends Controller
             if (($usuario->hasRole('Administrador') || $request->role === 'Administrador') && !Auth::user()->hasRole('Administrador')) {
                 abort(403, 'No tienes privilegios para editar o asignar el rol de Administrador.');
             }
+            if ($usuario->hasRole('Administrador') && $request->role !== 'Administrador') {
+                    $adminsActivos = User::role('Administrador')->where('activo', true)->count();
+                    if ($adminsActivos <= 1) {
+                        return back()->withErrors([
+                            'role' => 'No puedes quitar el rol de Administrador al único administrador activo del sistema.',
+                        ]);
+                    }
+                }
 
             $usuario->update([
                 'nombres'          => mb_strtoupper(trim($request->nombres), 'UTF-8'),

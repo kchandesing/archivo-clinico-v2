@@ -29,25 +29,12 @@ class SettingsController extends Controller
             'password' => Hash::make($request->validated()['password']),
         ]);
 
-        return redirect()
+         return redirect()
             ->route('settings')
-            ->with('status', 'password-updated');
-    }
-
-    /**
-     * Soft-delete the authenticated user's account, log them out,
-     * invalidate the session, and redirect to /.
-     */
-    public function destroy(DeleteAccountRequest $request): RedirectResponse
-    {
-        $user = $request->user();
-
-        Auth::logout();
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/');
+            ->with('swal', [
+                'icon'  => 'success',
+                'title' => '¡Contraseña actualizada!',
+                'text'  => 'Tu contraseña se actualizó correctamente.',
+            ]);
     }
 }

@@ -90,13 +90,13 @@
                         <div class="col-12 col-sm-6">
                             <label for="db_username" class="form-label text-secondary small">Usuario Master DB</label>
                             <!-- Lee DB_USERNAME del .env, si no existe usa 'postgres' -->
-                            <input type="text" class="form-control form-control-sm @error('db_username') is-invalid @enderror" id="db_username" name="db_username" value="{{ old('db_username', env('DB_USERNAME', 'postgres')) }}" required>
+                            <input type="text" class="form-control form-control-sm @error('db_username') is-invalid @enderror" id="db_username" name="db_username" value="" required>
                             @error('db_username') <div class="invalid-feedback small">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-12 col-sm-6 ">
                             <label for="db_password" class="form-label text-secondary small">Contraseña DB</label>
                             <!-- Lee DB_PASSWORD del .env directamente para rellenarlo si ya existe -->
-                            <input type="password" class="form-control form-control-sm @error('db_password') is-invalid @enderror" id="db_password" name="db_password" value="{{ old('db_password', env('DB_PASSWORD', '')) }}" placeholder="Contraseña Postgres" required>
+                            <input type="password" class="form-control form-control-sm @error('db_password') is-invalid @enderror" id="db_password" name="db_password" value="" placeholder="Contraseña DB" required>
                             @error('db_password') <div class="invalid-feedback small">{{ $message }}</div> @enderror
                         </div>
                         <div class="mb-3 mt-2">

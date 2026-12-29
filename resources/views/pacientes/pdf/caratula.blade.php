@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Carátula - {{ $paciente->num_expediente }}</title>
+    <style>
+        @page { margin: 10mm 8mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #000; margin: 0; }
+        table.layout { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        td { vertical-align: top; }
+
+        /* Pestañas laterales verticales */
+        .pestana {
+            border: 1.5px solid #000;
+            border-radius: 14px;
+            height: 445px;
+            position: relative;
+        }
+        .texto-vertical {
+            position: absolute;
+            bottom: 14px;
+            left: 52px;
+            width: 415px;
+            transform: rotate(-90deg);
+            transform-origin: left bottom;
+            line-height: 1.05;
+        }
+        .texto-vertical strong {
+            display: block;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+        .texto-vertical span {
+            display: block;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Recuadro inferior para el número de expediente (como el sello 19057) */
+        .caja-expediente-lateral {
+            border: 1.5px solid #000;
+            margin: 18px auto 0;
+            width: 38px;
+            height: 95px;
+            position: relative;
+        }
+        .texto-expediente-lateral {
+            position: absolute;
+            bottom: 6px;
+            left: 31px;
+            width: 85px;
+            transform: rotate(-90deg);
+            transform-origin: left bottom;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Cajas centrales redondeadas */
+        .caja {
+            border: 1.5px solid #000;
+            border-radius: 14px;
+            padding: 8px 12px;
+            margin-bottom: 7px;
+        }
+        .titulo-hospital { font-size: 13px; font-weight: bold; text-align: center; margin: 4px 0 2px; }
+        .sub-hospital { font-size: 10px; line-height: 1.35; text-align: center; margin: 0; }
+        .titulo-exp {
+            font-size: 23px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        table.interna { width: 100%; border-collapse: collapse; }
+        table.interna td { padding: 4px 4px; font-size: 10.5px; }
+        .borde-abajo { border-bottom: 1.2px solid #000; }
+
+        /* Datos grandes en Fecha de Nacimiento y Apellidos */
+        .linea-dato-fecha {
+            border-bottom: 1.2px solid #000;
+            text-align: center;
+            font-weight: bold;
+            font-size: 20px;
+            padding-bottom: 1px;
+        }
+        .linea-dato-apellido {
+            border-bottom: 1.2px solid #000;
+            text-align: center;
+            font-weight: 900;
+            font-size: 25px;
+            letter-spacing: 0.5px;
+            padding-bottom: 1px;
+        }
+        .etiqueta-mini { font-size: 9px; font-weight: bold; text-align: center; padding-top: 2px; }
+
+        /* Casillas verticales de CURP (18 cuadros) */
+        .curp-header {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        table.curp-grid { width: 32px; margin: 0 auto; border-collapse: collapse; }
+        table.curp-grid td {
+            border: 1.5px solid #000;
+            height: 25px;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 900;
+            font-size: 20px;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+@php
+    $fechaNac = $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento) : null;
+    $curpChars = str_split(str_pad($paciente->curp ?? '', 18, ' '));
+    $gsRaw = strtoupper(trim($paciente->grupo_sanguineo ?? ''));
+    if (in_array($gsRaw, ['', 'SE IGNORA', 'NO ESPECIFICADO'])) {
+        $grupo = 'SE IGNORA';
+        $rh = '—';
+    } else {
+        $grupo = str_replace(['+', '-'], '', $gsRaw);
+        $rh = str_contains($gsRaw, '+') ? 'POSITIVO (+)' : (str_contains($gsRaw, '-') ? 'NEGATIVO (-)' : '—');
+    }
+    $numExt = ($paciente->direccion?->numero_exterior && strtoupper($paciente->direccion->numero_exterior) !== 'S/N')
+        ? '#' . $paciente->direccion->numero_exterior
+        : '';
+@endphp
+
+<table class="layout">
+    <tr>
+        <!-- Pestaña 1: Número de Afiliación + Recuadro inferior de Expediente -->
+        <td style="width: 11.5%; padding-right: 6px;">
+            <div class="pestana">
+                <div class="texto-vertical">
+                    <strong>NUMERO DE AFILIACIÓN:</strong>
+                    <span>{{ trim($paciente->afiliacion_nombre . ' ' . $paciente->num_afiliacion) }}</span>
+                </div>
+            </div>
+
+            <div class="caja-expediente-lateral">
+                <div class="texto-expediente-lateral">{{ $paciente->num_expediente }}</div>
+            </div>
+        </td>
+
+        <!-- Pestaña 2: Nombre -->
+        <td style="width: 11.5%; padding-right: 8px;">
+            <div class="pestana">
+                <div class="texto-vertical">
+                    <strong>NOMBRE:</strong>
+                    <span>{{ $paciente->nombres }}</span>
+                </div>
+            </div>
+        </td>
+
+        <!-- Columna Central: Datos del Hospital y Paciente -->
+        <td style="width: 67%; padding-right: 8px;">
+            <div class="caja">
+                @if (file_exists(public_path('images/logos/encabezado_hcp.png')))
+                    <div style="text-align: center; margin: 2px 0;">
+                        <img src="{{ public_path('images/logos/encabezado_hcp.png') }}" style="max-height: 85px;" alt="Hospital Comunitario Peto">
+                    </div>
+                @endif
+                <div class="titulo-hospital">HOSPITAL COMUNITARIO PETO</div>
+                <p class="sub-hospital">
+                    Carretera Peto-Tzucacab Km. 1<br>
+                    Peto. Yucatán<br>
+                    Tel.: (997) 974-60-40<br>
+                    E-mail: hospital_comunitario_peto@hotmail.com
+                </p>
+                <div class="titulo-exp">EXPEDIENTE CLINICO</div>
+            </div>
+
+            <!-- Fecha de Nacimiento -->
+            <div class="caja" style="padding: 6px 12px;">
+                <table class="interna">
+                    <tr>
+                        <td style="width: 32%; font-weight: bold; vertical-align: middle;">FECHA DE<br>NACIMIENTO:</td>
+                        <td class="linea-dato-fecha" style="width: 19%;">{{ $fechaNac?->format('d') ?? '' }}</td>
+                        <td style="width: 4%;"></td>
+                        <td class="linea-dato-fecha" style="width: 19%;">{{ $fechaNac?->format('m') ?? '' }}</td>
+                        <td style="width: 4%;"></td>
+                        <td class="linea-dato-fecha" style="width: 22%;">{{ $fechaNac?->format('Y') ?? '' }}</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="etiqueta-mini">DIA</td>
+                        <td></td>
+                        <td class="etiqueta-mini">MES</td>
+                        <td></td>
+                        <td class="etiqueta-mini">AÑO</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Apellidos -->
+            <div class="caja" style="padding: 6px 12px;">
+                <table class="interna">
+                    <tr>
+                        <td class="linea-dato-apellido" style="width: 47%;">{{ $paciente->apellido_paterno }}</td>
+                        <td style="width: 6%;"></td>
+                        <td class="linea-dato-apellido" style="width: 47%;">{{ $paciente->apellido_materno ?? '' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="etiqueta-mini">APELLIDO PATERNO</td>
+                        <td></td>
+                        <td class="etiqueta-mini">APELLIDO MATERNO</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Domicilio -->
+            <div class="caja" style="padding: 3px 10px;">
+                <table class="interna">
+                    <tr class="borde-abajo">
+                        <td style="width: 55%;"><strong>DOMICILIO:</strong> {{ $paciente->direccion?->nombre_asentamiento }}</td>
+                        <td style="width: 45%;"><strong>TELEFONO:</strong> {{ $paciente->direccion?->telefono ?? '' }}</td>
+                    </tr>
+                    <tr class="borde-abajo">
+                        <td><strong>CALLE:</strong> {{ $paciente->direccion?->tipo_vialidad_nombre }} {{ $paciente->direccion?->nombre_vialidad }} {{ $numExt }}</td>
+                        <td><strong>COLONIA:</strong> {{ $paciente->direccion?->nombre_asentamiento }}</td>
+                    </tr>
+                    <tr class="borde-abajo">
+                        <td><strong>MUNICIPIO:</strong> {{ $paciente->direccion?->municipio }}</td>
+                        <td><strong>LOCALIDAD:</strong> {{ $paciente->direccion?->localidad }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><strong>ESTADO:</strong> {{ $paciente->direccion?->estado }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Alergias y Grupo Sanguíneo -->
+            <div class="caja" style="padding: 3px 10px; margin-bottom: 0;">
+                <table class="interna">
+                    <tr class="borde-abajo">
+                        <td colspan="2"><strong>ALERGIA A MEDICAMENTOS:</strong></td>
+                    </tr>
+                    <tr class="borde-abajo">
+                        <td colspan="2" style="height: 18px; font-weight: bold; color: #b00000;">
+                            {{ $paciente->alergias ?? '' }}
+                        </td>
+                    </tr>
+                    <tr class="borde-abajo">
+                        <td colspan="2" style="height: 16px;"></td>
+                    </tr>
+                    <tr>
+                        <td style="width: 55%;"><strong>GRUPO SANGUINEO:</strong> {{ $grupo }}</td>
+                        <td style="width: 45%;"><strong>RH:</strong> {{ $rh }}</td>
+                    </tr>
+                </table>
+            </div>
+        </td>
+
+        <!-- Columna Derecha: C.U.R.P. en 18 casillas verticales -->
+        <td style="width: 10%;">
+            <div class="curp-header">C.U.R.P.</div>
+            <table class="curp-grid">
+                @for ($i = 0; $i < 18; $i++)
+                    <tr>
+                        <td>{{ trim($curpChars[$i] ?? '') }}</td>
+                    </tr>
+                @endfor
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
