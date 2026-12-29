@@ -189,6 +189,7 @@ CREATE TABLE syslog_auditoria (
     id_log BIGSERIAL PRIMARY KEY,
     nombre_tabla VARCHAR(100) NOT NULL,
     operacion VARCHAR(20) NOT NULL,
+    id_usuario_ejecutor INT,
     id_registro_afectado INT NOT NULL,
     datos_anteriores JSONB,
     datos_nuevos JSONB,
