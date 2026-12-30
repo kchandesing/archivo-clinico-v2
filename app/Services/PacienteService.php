@@ -168,7 +168,7 @@ final class PacienteService
             'afiliacion_nombre'        => $this->normalizarMayusculas($datos['afiliacion_nombre']),
             'num_afiliacion'           => $this->normalizarNullable($datos['num_afiliacion'] ?? null),
             'grupo_sanguineo'          => $this->normalizarNullable($datos['grupo_sanguineo'] ?? null) ?? 'SE IGNORA',
-            'alergias'                 => $this->normalizarNullable($datos['alergias'] ?? null),
+            'alergias'                 => $this->normalizarNullable($datos['alergias'] ?? null) ?? 'NEGADAS',
             'es_provisional'           => $esProvisional,
         ];
     }

@@ -48,7 +48,7 @@ class InstallationService
             'password' => $data['db_password'],
         ]);
 
-        $this->updateEnvironmentFile($encryptedString, $masterKey);
+        $this->updateEnvironmentFile($encryptedString, $masterKey, $data);
         File::put(storage_path('installed.lock'), now()->toDateTimeString());
 
         Log::info('Syslog_Instalador: Instalación v2 completada con éxito.');
@@ -135,7 +135,7 @@ class InstallationService
         $admin->assignRole($rolAdmin);
     }
 
-    protected function updateEnvironmentFile(string $encryptedData, string $masterKey): void
+    protected function updateEnvironmentFile(string $encryptedData, string $masterKey, array $data): void
     {
         $envPath = base_path('.env');
         if (!File::exists($envPath)) {
@@ -150,6 +150,11 @@ class InstallationService
             'DB_CONNECTION'     => 'pgsql',
             'DB_ENCRYPTED_DATA' => '"' . $encryptedData . '"',
             'APP_MASTER_KEY'    => '"' . $masterKeyHash . '"',
+            'DB_HOST'           => $data['db_host'],
+            'DB_PORT'           => $data['db_port'],
+            'DB_DATABASE'       => $data['database_name'],
+            'DB_USERNAME'       => $data['db_username'],
+            'DB_PASSWORD'       => "\"{$data['db_password']}\"",
         ];
 
         foreach ($updates as $key => $value) {
