@@ -187,9 +187,9 @@ return [
         ],
         [
             'text' => 'Préstamos',
-            'icon' => 'ti ti-folder-stats',
-            'url'  => '',
-            'can' => 'operar',
+            'url'  => 'prestamos',
+            'icon' => 'ti ti-folder-share',
+            'can'  => 'operar',
         ],
         [
             'text' => 'Personal',

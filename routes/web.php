@@ -5,6 +5,7 @@ use App\Http\Controllers\InstallController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\PrestamoController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\SetPostgresAuditUser;
@@ -29,6 +30,13 @@ require __DIR__.'/auth.php';
     Route::post('/pacientes/create', [PacienteController::class, 'store'])->name('pacientes.store');
     Route::put('/pacientes/{id}', [PacienteController::class, 'update'])->name('pacientes.update');
     Route::get('/pacientes/{id}/pdf/{formato}', [PacienteController::class, 'generarPdf'])->name('pacientes.pdf');
+
+    // Módulo de Préstamos y Rotación de Expedientes
+    Route::get('/prestamos', [PrestamoController::class, 'index'])->name('prestamos.index');
+    Route::post('/prestamos', [PrestamoController::class, 'store'])->name('prestamos.store');
+    Route::post('/prestamos/{id}/rotar', [PrestamoController::class, 'rotar'])->name('prestamos.rotar');
+    Route::patch('/prestamos/{id}/devolver', [PrestamoController::class, 'devolver'])->name('prestamos.devolver');
+
 
     // Módulo de Gestión de Personal (Responsable y Administrador)
     Route::middleware('permission:gestionar')->group(function () {
