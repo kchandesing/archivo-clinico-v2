@@ -19,7 +19,7 @@
         .texto-vertical {
             position: absolute;
             bottom: 14px;
-            left: 52px;
+            left: 60px;
             width: 415px;
             transform: rotate(-90deg);
             transform-origin: left bottom;
@@ -33,7 +33,25 @@
         }
         .texto-vertical span {
             display: block;
-            font-size: 32px;
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+            .texto-vertical-nombre {
+            position: absolute;
+            bottom: 14px;
+            left: 70px;
+            width: 415px;
+            transform: rotate(-90deg);
+            transform-origin: left bottom;
+            line-height: 1.05;
+        }
+        .texto-vertical-nombre span {
+            display: block;
+            font-size: 52px;
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -68,50 +86,55 @@
             padding: 8px 12px;
             margin-bottom: 7px;
         }
-        .titulo-hospital { font-size: 13px; font-weight: bold; text-align: center; margin: 4px 0 2px; }
-        .sub-hospital { font-size: 10px; line-height: 1.35; text-align: center; margin: 0; }
+        .titulo-hospital { font-size: 16px; font-weight: bold; text-align: center; margin: 4px 0 2px; }
+        .sub-hospital { font-size: 12px; line-height: 1.35; text-align: center; margin: 0; }
         .titulo-exp {
-            font-size: 23px;
+            font-size: 38px;
             font-weight: bold;
             letter-spacing: 1.5px;
             text-align: center;
-            margin-top: 8px;
+            margin-top: 10px;
         }
 
         table.interna { width: 100%; border-collapse: collapse; }
-        table.interna td { padding: 4px 4px; font-size: 10.5px; }
-        .borde-abajo { border-bottom: 1.2px solid #000; }
+        table.interna td { padding: 4px 4px;  }
+        .interna {font-size: 14.5px;}
+        .borde-abajo { border-bottom: 1.2px solid #000;
+    }
+        tr.borde-abajo td { padding: 10px 10px;  }    
 
         /* Datos grandes en Fecha de Nacimiento y Apellidos */
         .linea-dato-fecha {
             border-bottom: 1.2px solid #000;
             text-align: center;
             font-weight: bold;
-            font-size: 20px;
-            padding-bottom: 1px;
+            font-size: 34px;
         }
         .linea-dato-apellido {
             border-bottom: 1.2px solid #000;
             text-align: center;
             font-weight: 900;
-            font-size: 25px;
+            font-size: 42px;
             letter-spacing: 0.5px;
             padding-bottom: 1px;
         }
-        .etiqueta-mini { font-size: 9px; font-weight: bold; text-align: center; padding-top: 2px; }
+        .etiqueta-mini { font-size: 12px; font-weight: bold; text-align: center; padding-top: 2px; }
 
         /* Casillas verticales de CURP (18 cuadros) */
         .curp-header {
             font-weight: bold;
-            font-size: 14px;
+            font-size: 24px;
             text-align: center;
+            transform: rotate(90deg);
+            line-height: 1.05;
             margin-bottom: 6px;
             letter-spacing: 1px;
+            margin-top:25px;
         }
-        table.curp-grid { width: 32px; margin: 0 auto; border-collapse: collapse; }
+        table.curp-grid { width: 36px; margin: 0 auto; margin-top:45px; border-collapse: collapse; }
         table.curp-grid td {
             border: 1.5px solid #000;
-            height: 25px;
+            height: 35px;
             text-align: center;
             vertical-align: middle;
             font-weight: 900;
@@ -156,7 +179,7 @@
         <!-- Pestaña 2: Nombre -->
         <td style="width: 11.5%; padding-right: 8px;">
             <div class="pestana">
-                <div class="texto-vertical">
+                <div class="texto-vertical-nombre">
                     <strong>NOMBRE:</strong>
                     <span>{{ $paciente->nombres }}</span>
                 </div>
@@ -168,7 +191,7 @@
             <div class="caja">
                 @if (file_exists(public_path('images/logos/encabezado_hcp.png')))
                     <div style="text-align: center; margin: 2px 0;">
-                        <img src="{{ public_path('images/logos/encabezado_hcp.png') }}" style="max-height: 85px;" alt="Hospital Comunitario Peto">
+                        <img src="{{ public_path('images/logos/encabezado_hcp.png') }}" style="max-height: 180px;" alt="Hospital Comunitario Peto">
                     </div>
                 @endif
                 <div class="titulo-hospital">HOSPITAL COMUNITARIO PETO</div>
@@ -185,8 +208,9 @@
             <div class="caja" style="padding: 6px 12px;">
                 <table class="interna">
                     <tr>
-                        <td style="width: 32%; font-weight: bold; vertical-align: middle;">FECHA DE<br>NACIMIENTO:</td>
-                        <td class="linea-dato-fecha" style="width: 19%;">{{ $fechaNac?->format('d') ?? '' }}</td>
+                        <td style="width: 22%; font-weight: bold; vertical-align: middle; padding-top: 10px; font-size: 14px;">
+                            FECHA DE<br>NACIMIENTO:</td>
+                        <td class="linea-dato-fecha" style="width: 19%; ">{{ $fechaNac?->format('d') ?? '' }}</td>
                         <td style="width: 4%;"></td>
                         <td class="linea-dato-fecha" style="width: 19%;">{{ $fechaNac?->format('m') ?? '' }}</td>
                         <td style="width: 4%;"></td>
@@ -227,7 +251,7 @@
                         <td style="width: 45%;"><strong>TELEFONO:</strong> {{ $paciente->direccion?->telefono ?? '' }}</td>
                     </tr>
                     <tr class="borde-abajo">
-                        <td><strong>CALLE:</strong> {{ $paciente->direccion?->tipo_vialidad_nombre }} {{ $paciente->direccion?->nombre_vialidad }} {{ $numExt }}</td>
+                        <td><strong>{{ $paciente->direccion?->tipo_vialidad_nombre }}:</strong> {{ $paciente->direccion?->nombre_vialidad }} {{ $numExt }}</td>
                         <td><strong>COLONIA:</strong> {{ $paciente->direccion?->nombre_asentamiento }}</td>
                     </tr>
                     <tr class="borde-abajo">
@@ -250,6 +274,9 @@
                         <td colspan="2" style="height: 18px; font-weight: bold; color: #b00000;">
                             {{ $paciente->alergias ?? '' }}
                         </td>
+                    </tr>
+                    <tr class="borde-abajo">
+                        <td colspan="2" style="height: 16px;"></td>
                     </tr>
                     <tr class="borde-abajo">
                         <td colspan="2" style="height: 16px;"></td>

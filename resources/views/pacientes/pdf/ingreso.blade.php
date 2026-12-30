@@ -5,9 +5,9 @@
     <title>Hoja Frontal - {{ $paciente->num_expediente }}</title>
     <style>
         @page { margin: 12mm 14mm; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #000; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 18px; color: #000; }
         table { width: 100%; border-collapse: collapse; }
-        .titulo { text-align: center; font-weight: bold; font-size: 14px; margin: 8px 0 12px; letter-spacing: 0.5px; }
+        .titulo { text-align: center; font-weight: bold; font-size: 22px; margin: 12px 0 12px; letter-spacing: 0.5px; }
         .bloque { margin-bottom: 10px; }
         .bloque td { border: 1px solid #000; padding: 5px 8px; }
         .bold { font-weight: bold; }
@@ -25,12 +25,15 @@
     <tr>
         <td style="width: 55%;">
             @if (file_exists(public_path('images/logos/yucatan_hcp.png')))
-                <img src="{{ public_path('images/logos/yucatan_hcp.png') }}" style="height: 46px;">
+                <img src="{{ public_path('images/logos/yucatan_hcp.png') }}" style="height: 56px;">
             @endif
         </td>
         <td style="width: 45%; text-align: right;">
+            @if (file_exists(public_path('images/logos/SALUD_Logo.png')))
+            <img src="{{ public_path('images/logos/SALUD_Logo.png') }}" style="height: 46px;">
+            @endif
             @if (file_exists(public_path('images/logos/salud_federal.png')))
-                <img src="{{ public_path('images/logos/salud_federal.png') }}" style="height: 46px;">
+                <img src="{{ public_path('images/logos/salud_federal.png') }}" style="height: 56px;">
             @endif
         </td>
     </tr>
@@ -64,15 +67,15 @@
                 <tr>
                     <td style="border: none; text-align: center; padding: 0;">
                         <span class="subrayado">{{ $fechaNac?->format('d') ?? '' }}</span><br>
-                        <strong style="font-size: 10px;">DIA</strong>
+                        <strong style="font-size: 14px;">DIA</strong>
                     </td>
                     <td style="border: none; text-align: center; padding: 0;">
                         <span class="subrayado">{{ $fechaNac?->format('m') ?? '' }}</span><br>
-                        <strong style="font-size: 10px;">MES</strong>
+                        <strong style="font-size: 14px;">MES</strong>
                     </td>
                     <td style="border: none; text-align: center; padding: 0;">
                         <span class="subrayado">{{ $fechaNac?->format('Y') ?? '' }}</span><br>
-                        <strong style="font-size: 10px;">AÑO</strong>
+                        <strong style="font-size: 14px;">AÑO</strong>
                     </td>
                 </tr>
             </table>
