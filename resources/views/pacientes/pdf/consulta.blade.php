@@ -49,6 +49,12 @@
     </tr>
     <tr>
         <td style="width: 18%;">EDAD:</td>
+        @php $unidadEdad = match ((int) $paciente->clave_edad_id) {
+            1 => $paciente->edad == 1 ? 'HORA' : 'HORAS',
+            2 => $paciente->edad == 1 ? 'MES' : 'MESES',
+            4 => $paciente->edad == 1 ? 'DÍA' : 'DÍAS',
+            default => $paciente->edad == 1 ? 'AÑO' : 'AÑOS',
+        }; @endphp
         <td class="bold" style="width: 24%;">{{ $paciente->edad }} {{ $unidadEdad }}</td>
         <td style="width: 14%;">SEXO</td>
         <td class="bold" style="width: 44%;">{{ $paciente->sexo_nombre }}</td>

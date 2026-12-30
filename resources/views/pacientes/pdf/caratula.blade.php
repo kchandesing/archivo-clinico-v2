@@ -19,7 +19,7 @@
         .texto-vertical {
             position: absolute;
             bottom: 14px;
-            left: 60px;
+            left: 70px;
             width: 415px;
             transform: rotate(-90deg);
             transform-origin: left bottom;
@@ -43,7 +43,7 @@
             .texto-vertical-nombre {
             position: absolute;
             bottom: 14px;
-            left: 70px;
+            left: 63px;
             width: 415px;
             transform: rotate(-90deg);
             transform-origin: left bottom;
@@ -58,25 +58,25 @@
             white-space: nowrap;
         }
 
-        /* Recuadro inferior para el número de expediente (como el sello 19057) */
+        /* Recuadro inferior para el número de expediente */
         .caja-expediente-lateral {
             border: 1.5px solid #000;
             margin: 18px auto 0;
             width: 38px;
-            height: 95px;
+            height: 215px;
             position: relative;
         }
         .texto-expediente-lateral {
             position: absolute;
-            bottom: 6px;
-            left: 31px;
-            width: 85px;
+            bottom: 5px;
+            left: 30px;
+            width: 205px;
             transform: rotate(-90deg);
             transform-origin: left bottom;
             text-align: center;
-            font-size: 22px;
             font-weight: bold;
             letter-spacing: 1px;
+            white-space: nowrap;
         }
 
         /* Cajas centrales redondeadas */
@@ -147,6 +147,7 @@
 @php
     $fechaNac = $paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento) : null;
     $curpChars = str_split(str_pad($paciente->curp ?? '', 18, ' '));
+
     $gsRaw = strtoupper(trim($paciente->grupo_sanguineo ?? ''));
     if (in_array($gsRaw, ['', 'SE IGNORA', 'NO ESPECIFICADO'])) {
         $grupo = 'SE IGNORA';
@@ -155,9 +156,40 @@
         $grupo = str_replace(['+', '-'], '', $gsRaw);
         $rh = str_contains($gsRaw, '+') ? 'POSITIVO (+)' : (str_contains($gsRaw, '-') ? 'NEGATIVO (-)' : '—');
     }
-    $numExt = ($paciente->direccion?->numero_exterior && strtoupper($paciente->direccion->numero_exterior) !== 'S/N')
-        ? '#' . $paciente->direccion->numero_exterior
-        : '';
+
+    // Evitar #sn o #S/N en la dirección
+    $rawExt = strtoupper(trim($paciente->direccion?->numero_exterior ?? ''));
+    $numExt = ($rawExt !== '' && $rawExt !== 'S/N' && $rawExt !== 'SN') ? '#' . $rawExt : '';
+
+    // Auto-ajuste de fuente para Pestaña 1 (Afiliación - máx 415px de largo)
+    $textoAfiliacion = trim($paciente->afiliacion_nombre . ' ' . $paciente->num_afiliacion);
+    $lenAfiliacion = mb_strlen($textoAfiliacion, 'UTF-8');
+    $fontAfiliacion = match (true) {
+        $lenAfiliacion <= 12 => 48,
+        $lenAfiliacion <= 18 => 44,
+        $lenAfiliacion <= 25 => 36,
+        default              => 30,
+    };
+
+    // Auto-ajuste de fuente para Pestaña 2 (Nombres - máx 415px de largo)
+    $textoNombre = trim($paciente->nombres ?? '');
+    $lenNombre = mb_strlen($textoNombre, 'UTF-8');
+    $fontNombre = match (true) {
+        $lenNombre <= 10 => 48,
+        $lenNombre <= 14 => 46,
+        $lenNombre <= 19 => 42,
+        $lenNombre <= 26 => 36,
+        default          => 32,
+    };
+
+    // Auto-ajuste para Recuadro de Expediente (ej. "00001" vs "PROV-2026-00004")
+    $textoExp = trim($paciente->num_expediente ?? '');
+    $lenExp = mb_strlen($textoExp, 'UTF-8');
+    $fontExp = match (true) {
+        $lenExp <= 6  => 28,
+        $lenExp <= 10 => 24,
+        default       => 22,
+    };
 @endphp
 
 <table class="layout">
@@ -167,12 +199,14 @@
             <div class="pestana">
                 <div class="texto-vertical">
                     <strong>NUMERO DE AFILIACIÓN:</strong>
-                    <span>{{ trim($paciente->afiliacion_nombre . ' ' . $paciente->num_afiliacion) }}</span>
+                    <span style="font-size: {{ $fontAfiliacion }}px;">{{ $textoAfiliacion }}</span>
                 </div>
             </div>
 
             <div class="caja-expediente-lateral">
-                <div class="texto-expediente-lateral">{{ $paciente->num_expediente }}</div>
+                <div class="texto-expediente-lateral" style="font-size: {{ $fontExp }}px;">
+                    {{ $textoExp }}
+                </div>
             </div>
         </td>
 
@@ -181,7 +215,7 @@
             <div class="pestana">
                 <div class="texto-vertical-nombre">
                     <strong>NOMBRE:</strong>
-                    <span>{{ $paciente->nombres }}</span>
+                    <span style="font-size: {{ $fontNombre }}px;">{{ $textoNombre }}</span>
                 </div>
             </div>
         </td>

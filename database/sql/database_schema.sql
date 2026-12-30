@@ -74,7 +74,7 @@ CREATE TABLE pacientes (
     curp VARCHAR(18) UNIQUE,
     fecha_nacimiento DATE NOT NULL,
     edad INT NOT NULL,
-    clave_edad_id INT NOT NULL,                   -- 1-Horas, 2-Meses, 3-Años
+    clave_edad_id INT NOT NULL,                   -- 1-Horas, 2-Meses, 3-Años, 4-Días
     sexo_id INT NOT NULL,
     sexo_nombre VARCHAR(20) NOT NULL,
     entidad_nacimiento_id INT NOT NULL,
