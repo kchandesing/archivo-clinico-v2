@@ -6,6 +6,7 @@ use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\PrestamoController;
+use App\Http\Controllers\AuditoriaController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\SetPostgresAuditUser;
@@ -50,6 +51,8 @@ require __DIR__.'/auth.php';
     Route::middleware('permission:admin')->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
         Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'updatePassword'])->name('usuarios.password');
+
+        Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
 
         Route::get('/rol', [RoleController::class, 'index'])->name('rol.index');
         Route::post('/rol/create', [RoleController::class, 'store'])->name('rol.store');

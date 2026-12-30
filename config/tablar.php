@@ -205,9 +205,9 @@ return [
         ],
         [
             'text' => 'Auditoría',
-            'icon' => 'ti ti-shield-lock',
-            'url'  => '',
-            'can' => 'admin'
+            'url'  => 'auditoria',
+            'icon' => 'ti ti-shield-check',
+            'can'  => 'admin',
         ],
     ],
 
