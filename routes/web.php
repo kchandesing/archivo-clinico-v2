@@ -10,6 +10,7 @@ use App\Http\Controllers\AuditoriaController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\SetPostgresAuditUser;
+use App\Http\Middleware\PreventBackHistory;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -22,7 +23,7 @@ Route::post('/install', [InstallController::class, 'store'])->name('install.stor
 require __DIR__.'/auth.php';
 
 // Rutas protegidas para personal autenticado y activo
-    Route::middleware(['auth', EnsureUserIsActive::class, SetPostgresAuditUser::class, 'permission:operar'])->group(function () {
+    Route::middleware(['auth', EnsureUserIsActive::class, SetPostgresAuditUser::class, PreventBackHistory::class, 'permission:operar'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 
     // Módulo de Gestión de Pacientes (Personal, Responsable y Administrador)
