@@ -144,10 +144,12 @@
                                     </td>
                                     <td class="text-end">
                                         @can('gestionar')
+                                        @if ($rolNombre !== 'Administrador')
                                             <button type="button" class="btn btn-sm btn-icon btn-outline-success" title="Editar datos"
                                                 data-bs-toggle="modal" data-bs-target="#modal-usuario-edit-{{ $usuario->id_usuario }}">
                                                 <i class="ti ti-edit"></i>
                                             </button>
+                                        @endif
                                         @endcan
                                         @can('admin')
                                             <button type="button" class="btn btn-sm btn-icon btn-outline-warning" title="Restablecer contraseña"
