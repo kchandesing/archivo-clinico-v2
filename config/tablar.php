@@ -149,7 +149,7 @@ return [
     |
     */
 
-    'enable_notifications' => true,
+    'enable_notifications' => false,
 
     'header_buttons' => [
         // ['name' => 'Source code', 'url' => 'https://github.com/takielias/tablar', 'icon' => 'ti ti-brand-github'],
