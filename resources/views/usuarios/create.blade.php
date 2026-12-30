@@ -73,6 +73,19 @@
                                 </div>
 
                                 <!-- Perfil / Rol -->
+                                 @can('gestionar')
+                                <div class="col-md-5">
+                                    <label class="form-label required">Perfil / Rol de Acceso</label>
+                                    <select name="role" class="form-select @error('role') is-invalid @enderror" required>
+                                        <option value="">Selecciona un perfil...</option>
+                                            <option value="Personal">
+                                                Personal
+                                            </option>
+                                    </select>
+                                    @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                @endcan
+                                @can('admin')
                                 <div class="col-md-5">
                                     <label class="form-label required">Perfil / Rol de Acceso</label>
                                     <select name="role" class="form-select @error('role') is-invalid @enderror" required>
@@ -85,6 +98,7 @@
                                     </select>
                                     @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
+                                @endcan
 
                                 <!-- Contraseña -->
                                 <div class="col-md-6">
