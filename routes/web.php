@@ -41,7 +41,7 @@ require __DIR__.'/auth.php';
 
 
     // Módulo de Gestión de Personal (Responsable y Administrador)
-    Route::middleware(['role:responsable|Administrador'])->group(function () {
+    Route::middleware(['role:Responsable|Administrador'])->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
         Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
