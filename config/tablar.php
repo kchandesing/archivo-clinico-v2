@@ -194,13 +194,13 @@ return [
         [
             'text' => 'Personal',
             'icon' => 'ti ti-users',
-            'route'  => 'usuarios.index',
+            'url'  => 'usuarios',
             'can' => 'gestionar',
         ],
         [
             'text' => 'Roles',
             'icon' => 'ti ti-shield',
-            'route'  => 'rol.index',
+            'url'  => 'rol',
             'can' => 'admin'
         ],
         [

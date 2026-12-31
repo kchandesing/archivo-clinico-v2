@@ -41,7 +41,7 @@ require __DIR__.'/auth.php';
 
 
     // Módulo de Gestión de Personal (Responsable y Administrador)
-    Route::middleware(['role:responsable'])->group(function () {
+    Route::middleware(['role:responsable|Administrador'])->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
         Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
@@ -49,7 +49,7 @@ require __DIR__.'/auth.php';
     });
 
     // Funciones Exclusivas de Administrador
-    Route::middleware(['role:administrador'])->group(function () {
+    Route::middleware(['role:Administrador'])->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
         Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'updatePassword'])->name('usuarios.password');
 
