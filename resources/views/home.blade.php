@@ -24,16 +24,16 @@
             <div class="empty">
                 <p class="empty-title">You're all set</p>
                 <p class="empty-subtitle text-secondary">
-                    Start building your app. Tablar provides the layout, components,
+                    Start building your app.  provides the layout, components,
                     and authentication scaffolding — the dashboard chrome is yours.
                 </p>
-                <div class="empty-action">
+                <!-- <div class="empty-action">
                     <a href="https://github.com/takielias/tablar"
                        target="_blank" rel="noopener"
                        class="btn btn-primary">
                         View documentation
                     </a>
-                </div>
+                </div> -->
             </div>
         </div>
     </div>
