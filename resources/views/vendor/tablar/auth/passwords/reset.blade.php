@@ -115,7 +115,7 @@
             </div>
         </form>
         <div class="text-center text-muted mt-3">
-            <a href="{{ route('login') }}" tabindex="-1">Back to sign in</a>
+            <a href="{{ route('login') }}" tabindex="-1">@lang('Back to sign in')</a>
         </div>
     </div>
 @endsection

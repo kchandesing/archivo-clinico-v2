@@ -33,7 +33,16 @@ return [
     |
     */
 
-    'logo' => '<b>Tab</b>LAR',
+    'logo' => [
+        'enabled' => true,
+        'img' => [
+            'path' => 'assets/tablar-logo.png',
+            'alt' => 'Logo',
+            'class' => '',
+            'width' => 25,
+            'height' => 25,
+        ],
+    ],
     'logo_img_alt' => 'Admin Logo',
 
     /*
@@ -47,13 +56,13 @@ return [
     */
 
     'auth_logo' => [
-        'enabled' => false,
+        'enabled' => true,
         'img' => [
-            'path' => 'assets/tablar-logo.png',
+            'path' => 'assets/tablar-logo2.png',
             'alt' => 'Auth Logo',
             'class' => '',
-            'width' => 50,
-            'height' => 50,
+            'width' => 100,
+            'height' => 70,
         ],
     ],
 

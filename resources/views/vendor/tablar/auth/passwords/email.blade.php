@@ -19,7 +19,7 @@
                         class="form-control @error('email') is-invalid @enderror"
                         id="email"
                         name="email"
-                        placeholder="your@email.com"
+                        placeholder="@lang('your')@email.com"
                         value="{{ old('email') }}"
                         required
                         autofocus
@@ -34,7 +34,7 @@
             </div>
         </form>
         <div class="text-center text-muted mt-3">
-            Forget it, <a href="{{ route('login') }}" tabindex="-1">send me back</a> to the sign in screen.
+            @lang('Forget it'), <a href="{{ route('login') }}" tabindex="-1">@lang('send me back')</a> @lang('to the sign in screen').
         </div>
     </div>
 @endsection
