@@ -23,7 +23,7 @@ Route::post('/install', [InstallController::class, 'store'])->name('install.stor
 require __DIR__.'/auth.php';
 
 // Rutas protegidas para personal autenticado y activo
-    Route::middleware(['auth', EnsureUserIsActive::class, SetPostgresAuditUser::class, PreventBackHistory::class, 'permission:operar'])->group(function () {
+    Route::middleware(['auth', 'active', 'audit.pg', 'no.back'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
 
     // Módulo de Gestión de Pacientes (Personal, Responsable y Administrador)
@@ -41,7 +41,7 @@ require __DIR__.'/auth.php';
 
 
     // Módulo de Gestión de Personal (Responsable y Administrador)
-    Route::middleware('permission:gestionar')->group(function () {
+    Route::middleware(['role:responsable'])->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
         Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
@@ -49,7 +49,7 @@ require __DIR__.'/auth.php';
     });
 
     // Funciones Exclusivas de Administrador
-    Route::middleware('permission:admin')->group(function () {
+    Route::middleware(['role:administrador'])->group(function () {
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.toggle');
         Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'updatePassword'])->name('usuarios.password');
 

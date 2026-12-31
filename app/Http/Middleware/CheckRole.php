@@ -16,7 +16,7 @@ class CheckRole
         $user = $request->user();
 
         // Validar sesión activa y coincidencia exacta con el nombre del rol en la BD
-        if (!$user || !$user->role || !in_array($user->role->nombre_rol, $roles)) {
+        if (! $user || ! $user->hasAnyRole($roles)) {
             abort(403, 'Acceso denegado: No cuentas con los privilegios necesarios para este módulo.');
         }
 
